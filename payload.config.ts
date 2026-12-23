@@ -8,6 +8,7 @@ import { pt } from '@payloadcms/translations/languages/pt'
 
 import { Attendance } from './collections/Attendance'
 import { AcademicPeriods } from './collections/AcademicPeriods'
+import { Announcements } from './collections/Announcements'
 import { Assessments } from './collections/Assessments'
 import { AuditLogs } from './collections/AuditLogs'
 import { Enrollments } from './collections/Enrollments'
@@ -15,6 +16,8 @@ import { Exams } from './collections/Exams'
 import { Grades } from './collections/Grades'
 import { Institutions } from './collections/Institutions'
 import { Media } from './collections/Media'
+import { Messages } from './collections/Messages'
+import { Notifications } from './collections/Notifications'
 import { Questions } from './collections/Questions'
 import { TeachingAssignments } from './collections/TeachingAssignments'
 import { SchoolClasses } from './collections/SchoolClasses'
@@ -51,6 +54,7 @@ export default buildConfig({
   },
   collections: [
     AcademicPeriods,
+    Announcements,
     Attendance,
     Assessments,
     AuditLogs,
@@ -59,6 +63,8 @@ export default buildConfig({
     Grades,
     Institutions,
     Media,
+    Messages,
+    Notifications,
     Questions,
     RiskAlerts,
     Users,

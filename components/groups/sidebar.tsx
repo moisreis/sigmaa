@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
+import Link from 'next/link'
 import {
   BookEditIcon,
   BrainIcon,
@@ -55,16 +56,20 @@ export default async function AppSidebar() {
         <Sidebar.Group>
           <Sidebar.GroupTitle>Visão Geral</Sidebar.GroupTitle>
           <Sidebar.GroupButtons>
-            <Sidebar.Button
-              variant="accent"
-              label="Início"
-              icon={<Button.Icon icon={Home01Icon} />}
-            />
+            <Link href="/main/guardian" style={{ textDecoration: 'none' }}>
+              <Sidebar.Button variant="accent" label="Início" icon={<Button.Icon icon={Home01Icon} />} />
+            </Link>
+            <Link href="/main/guardian/announcements" style={{ textDecoration: 'none' }}>
+              <Link href="/main/student/announcements" style={{ textDecoration: 'none' }}>
             <Sidebar.Button label="Avisos" icon={<Button.Icon icon={SchoolBell01FreeIcons} />} />
-            <Sidebar.Button
-              label="Documentos"
-              icon={<Button.Icon icon={SchoolReportCardFreeIcons} />}
-            />
+          </Link>
+            </Link>
+            <Link href="/main/guardian/messages" style={{ textDecoration: 'none' }}>
+              <Sidebar.Button label="Mensagens" icon={<Button.Icon icon={SchoolReportCardFreeIcons} />} />
+            </Link>
+            <Link href="/main/guardian/notifications" style={{ textDecoration: 'none' }}>
+              <Sidebar.Button label="Notificações" icon={<Button.Icon icon={CalendarCheck} />} />
+            </Link>
           </Sidebar.GroupButtons>
         </Sidebar.Group>
       </Sidebar>
@@ -76,12 +81,12 @@ export default async function AppSidebar() {
       <Sidebar.Group>
         <Sidebar.GroupTitle>Visão Geral</Sidebar.GroupTitle>
         <Sidebar.GroupButtons>
-          <Sidebar.Button
-            variant="accent"
-            label="Meu Painel"
-            icon={<Button.Icon icon={Home01Icon} />}
-          />
-          <Sidebar.Button label="Disciplinas" icon={<Button.Icon icon={LibraryBigIcon} />} />
+          <Link href="/main/student" style={{ textDecoration: 'none' }}>
+            <Sidebar.Button variant="accent" label="Meu Painel" icon={<Button.Icon icon={Home01Icon} />} />
+          </Link>
+          <Link href="/main/student/subjects" style={{ textDecoration: 'none' }}>
+            <Sidebar.Button label="Disciplinas" icon={<Button.Icon icon={LibraryBigIcon} />} />
+          </Link>
           <Sidebar.Button label="Frequência" icon={<Button.Icon icon={CalendarCheck} />} />
           <Sidebar.Button label="Eventos" icon={<Button.Icon icon={Calendar} />} />
         </Sidebar.GroupButtons>

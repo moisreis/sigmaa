@@ -1,5 +1,5 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin } from '../lib/access'
+import { getUser, isAdmin, relId } from '../lib/access'
 
 const read: Access = ({ req: { user } }) => {
   const u = getUser(user)
@@ -121,6 +121,46 @@ export const RiskAlerts: CollectionConfig = {
           data.observed = originalDoc?.observed
         }
         return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, previousDoc, req, operation }) => {
+        if (operation !== 'update') return
+        if (previousDoc?.status === doc.status || doc.status !== 'confirmed') return
+
+        const studentId = relId(doc.student)
+        if (!studentId) return
+
+        const [student, assignment] = await Promise.all([
+          req.payload.findByID({ collection: 'users', id: studentId, depth: 0, overrideAccess: true, req }),
+          req.payload.findByID({ collection: 'teaching-assignments', id: String(relId(doc.teachingAssignment)), depth: 1, overrideAccess: true, req }),
+        ]) as any[]
+
+        const guardianIds = Array.isArray(student?.guardians) ? student.guardians.map((g: any) => relId(g)).filter(Boolean) : []
+        const classId = relId(assignment?.schoolClass)
+        const subject = assignment?.subject && typeof assignment.subject === 'object' ? assignment.subject.name : 'disciplina'
+        const className = assignment?.schoolClass && typeof assignment.schoolClass === 'object' ? assignment.schoolClass.name : 'turma'
+        const criterionLabel = doc.criterion === 'average' ? 'média' : 'frequência'
+        const valueLabel = doc.criterion === 'absence' ? `${doc.observed}% de faltas` : `média ${doc.observed}`
+
+        for (const guardianId of guardianIds) {
+          await req.payload.create({
+            collection: 'notifications',
+            data: {
+              recipient: guardianId,
+              type: 'risk_confirmed',
+              title: 'Alerta de risco confirmado',
+              message: `Foi confirmado um alerta de ${criterionLabel} para ${student?.name || 'aluno'} (${subject}, ${className}): ${valueLabel}.`,
+              read: false,
+              relatedStudent: studentId,
+              relatedClass: classId || undefined,
+              sourceId: `risk-alert:${doc.id}:confirmed`,
+            } as any,
+            overrideAccess: true,
+            depth: 0,
+            req,
+          })
+        }
       },
     ],
   },

@@ -139,6 +139,41 @@ export const Attendance: CollectionConfig = {
           newValues: pickFields(doc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present']),
           context: { student: relId(doc.student), teachingAssignment: relId(doc.teachingAssignment) },
         })
+
+        // Notify guardians when an absence is recorded.
+        if (doc.present === false && (operation === 'create' || previousDoc?.present !== false)) {
+          const studentId = relId(doc.student)
+          if (studentId) {
+            const [student, assignment] = await Promise.all([
+              req.payload.findByID({ collection: 'users', id: studentId, depth: 0, overrideAccess: true, req }),
+              req.payload.findByID({ collection: 'teaching-assignments', id: String(relId(doc.teachingAssignment)), depth: 1, overrideAccess: true, req }),
+            ]) as any[]
+            const guardianIds = Array.isArray(student?.guardians) ? student.guardians.map((g: any) => relId(g)).filter(Boolean) : []
+            const subject = assignment?.subject && typeof assignment.subject === 'object' ? assignment.subject.name : 'disciplina'
+            const className = assignment?.schoolClass && typeof assignment.schoolClass === 'object' ? assignment.schoolClass.name : 'turma'
+            const classId = relId(assignment?.schoolClass)
+            const dateLabel = new Date(String(doc.date)).toLocaleDateString('pt-BR')
+            for (const guardianId of guardianIds) {
+              await req.payload.create({
+                collection: 'notifications',
+                data: {
+                  recipient: guardianId,
+                  type: 'absence',
+                  title: 'Falta registrada',
+                  message: `Foi registrada uma falta para ${student?.name || 'aluno'} em ${subject} (${className}) no dia ${dateLabel}.`,
+                  read: false,
+                  relatedStudent: studentId,
+                  relatedClass: classId || undefined,
+                  sourceId: `attendance:${doc.id}:absence`,
+                } as any,
+                overrideAccess: true,
+                depth: 0,
+                req,
+              })
+            }
+          }
+        }
+
         await evaluateRisk(req, doc.student, doc.teachingAssignment)
       },
     ],

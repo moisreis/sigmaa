@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     'academic-periods': AcademicPeriod;
+    announcements: Announcement;
     attendance: Attendance;
     assessments: Assessment;
     'audit-logs': AuditLog;
@@ -76,6 +77,8 @@ export interface Config {
     grades: Grade;
     institutions: Institution;
     media: Media;
+    messages: Message;
+    notifications: Notification;
     questions: Question;
     'risk-alerts': RiskAlert;
     users: User;
@@ -90,6 +93,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     'academic-periods': AcademicPeriodsSelect<false> | AcademicPeriodsSelect<true>;
+    announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     assessments: AssessmentsSelect<false> | AssessmentsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
@@ -98,6 +102,8 @@ export interface Config {
     grades: GradesSelect<false> | GradesSelect<true>;
     institutions: InstitutionsSelect<false> | InstitutionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     questions: QuestionsSelect<false> | QuestionsSelect<true>;
     'risk-alerts': RiskAlertsSelect<false> | RiskAlertsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -173,57 +179,24 @@ export interface AcademicPeriod {
   createdAt: string;
 }
 /**
+ * Comunicados publicados para turmas.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attendance".
+ * via the `definition` "announcements".
  */
-export interface Attendance {
+export interface Announcement {
   id: string;
+  title: string;
+  message: string;
   /**
-   * Atribuição (turma, disciplina e professor) da aula.
+   * Turma que receberá o comunicado.
    */
-  teachingAssignment: string | TeachingAssignment;
+  class: string | SchoolClass;
   /**
-   * Aluno ao qual o registro de frequência se refere.
+   * Data/hora de publicação.
    */
-  student: string | User;
-  /**
-   * Data da aula registrada.
-   */
-  date: string;
-  /**
-   * Marque se o aluno esteve presente na aula.
-   */
-  present?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teaching-assignments".
- */
-export interface TeachingAssignment {
-  id: string;
-  /**
-   * Gerado automaticamente ao salvar o registro.
-   */
-  registrationNumber?: string | null;
-  title?: string | null;
-  /**
-   * Turma vinculada a esta atribuição.
-   */
-  schoolClass: string | SchoolClass;
-  /**
-   * Disciplina ministrada na turma.
-   */
-  subject: string | Subject;
-  /**
-   * Professor responsável por esta atribuição.
-   */
-  teacher: string | User;
-  /**
-   * Carga horária total em horas.
-   */
-  workload: number;
+  publishedAt?: string | null;
+  author?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -254,23 +227,6 @@ export interface SchoolClass {
    * Ano letivo da turma.
    */
   year: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subjects".
- */
-export interface Subject {
-  id: string;
-  /**
-   * Gerado automaticamente ao salvar o registro.
-   */
-  registrationNumber?: string | null;
-  /**
-   * Nome da disciplina.
-   */
-  name: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -377,6 +333,78 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance".
+ */
+export interface Attendance {
+  id: string;
+  /**
+   * Atribuição (turma, disciplina e professor) da aula.
+   */
+  teachingAssignment: string | TeachingAssignment;
+  /**
+   * Aluno ao qual o registro de frequência se refere.
+   */
+  student: string | User;
+  /**
+   * Data da aula registrada.
+   */
+  date: string;
+  /**
+   * Marque se o aluno esteve presente na aula.
+   */
+  present?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teaching-assignments".
+ */
+export interface TeachingAssignment {
+  id: string;
+  /**
+   * Gerado automaticamente ao salvar o registro.
+   */
+  registrationNumber?: string | null;
+  title?: string | null;
+  /**
+   * Turma vinculada a esta atribuição.
+   */
+  schoolClass: string | SchoolClass;
+  /**
+   * Disciplina ministrada na turma.
+   */
+  subject: string | Subject;
+  /**
+   * Professor responsável por esta atribuição.
+   */
+  teacher: string | User;
+  /**
+   * Carga horária total em horas.
+   */
+  workload: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: string;
+  /**
+   * Gerado automaticamente ao salvar o registro.
+   */
+  registrationNumber?: string | null;
+  /**
+   * Nome da disciplina.
+   */
+  name: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -735,6 +763,38 @@ export interface Institution {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: string;
+  from: string | User;
+  to: string | User;
+  student?: (string | null) | User;
+  subject: string;
+  body: string;
+  read?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  recipient: string | User;
+  type: 'absence' | 'risk_confirmed' | 'announcement';
+  title: string;
+  message: string;
+  read?: boolean | null;
+  relatedStudent?: (string | null) | User;
+  relatedClass?: (string | null) | SchoolClass;
+  sourceId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Alertas gerados por média/frequência abaixo do limite. Dados sensíveis não são usados como critério.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -802,6 +862,10 @@ export interface PayloadLockedDocument {
         value: string | AcademicPeriod;
       } | null)
     | ({
+        relationTo: 'announcements';
+        value: string | Announcement;
+      } | null)
+    | ({
         relationTo: 'attendance';
         value: string | Attendance;
       } | null)
@@ -832,6 +896,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'messages';
+        value: string | Message;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: string | Notification;
       } | null)
     | ({
         relationTo: 'questions';
@@ -909,6 +981,19 @@ export interface AcademicPeriodsSelect<T extends boolean = true> {
   startDate?: T;
   endDate?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcements_select".
+ */
+export interface AnnouncementsSelect<T extends boolean = true> {
+  title?: T;
+  message?: T;
+  class?: T;
+  publishedAt?: T;
+  author?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1042,6 +1127,36 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  student?: T;
+  subject?: T;
+  body?: T;
+  read?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  recipient?: T;
+  type?: T;
+  title?: T;
+  message?: T;
+  read?: T;
+  relatedStudent?: T;
+  relatedClass?: T;
+  sourceId?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
