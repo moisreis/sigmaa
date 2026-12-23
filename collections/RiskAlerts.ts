@@ -1,14 +1,20 @@
-import { APIError, type Access, type CollectionConfig } from 'payload'
-import { isAdmin } from './Users'
+import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
+import { getUser, isAdmin } from '../lib/access'
 
 const read: Access = ({ req: { user } }) => {
-  const role = (user as { role?: string } | null)?.role
-  if (!user) return false
-  if (role === 'administrator') return true
-  if (role === 'teacher') return { 'teachingAssignment.teacher': { equals: user.id } }
-  // Students and guardians only see confirmed alerts
-  const owner = role === 'guardian' ? 'student.guardians' : 'student'
-  return { and: [{ [owner]: { equals: user.id } }, { status: { equals: 'confirmed' } }] }
+  const u = getUser(user)
+  if (!u) return false
+  if (u.role === 'administrator') return true
+  if (u.role === 'teacher') {
+    const where: Where = { 'teachingAssignment.teacher': { equals: u.id } }
+    return where
+  }
+  // Alunos e responsáveis veem apenas alertas confirmados.
+  const ownerField = u.role === 'guardian' ? 'student.guardians' : 'student'
+  const where: Where = {
+    and: [{ [ownerField]: { equals: u.id } }, { status: { equals: 'confirmed' } }],
+  }
+  return where
 }
 
 export const RiskAlerts: CollectionConfig = {
@@ -85,7 +91,7 @@ export const RiskAlerts: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data, originalDoc, req }) => {
-        if (originalDoc && data.status && data.status !== originalDoc.status) {
+        if (originalDoc && data?.status && data.status !== originalDoc.status) {
           if (!data.justification?.trim()) throw new APIError('Informe a justificativa.', 400)
           data.reviewedBy = req.user?.id
         }

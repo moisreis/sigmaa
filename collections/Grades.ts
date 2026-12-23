@@ -1,15 +1,23 @@
-import { APIError, type Access, type CollectionConfig } from 'payload'
-import { isAdmin } from './Users'
-import { evaluateRisk } from '@@/lib/evaluateRisk'
+import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
+import { getUser, isAdmin, relId } from '../lib/access'
+import { evaluateRisk } from '../lib/evaluateRisk'
 
 const teacherPath = 'assessment.teachingAssignment.teacher'
 
 const read: Access = ({ req: { user } }) => {
-  if (!user) return false
-  if (user.role === 'administrator') return true
-  if (user.role === 'teacher') return { [teacherPath]: { equals: user.id } }
-  if (user.role === 'guardian') return { 'student.guardians': { equals: user.id } }
-  return { student: { equals: user.id } }
+  const u = getUser(user)
+  if (!u) return false
+  if (u.role === 'administrator') return true
+  if (u.role === 'teacher') {
+    const where: Where = { [teacherPath]: { equals: u.id } }
+    return where
+  }
+  if (u.role === 'guardian') {
+    const where: Where = { 'student.guardians': { equals: u.id } }
+    return where
+  }
+  const where: Where = { student: { equals: u.id } }
+  return where
 }
 
 export const Grades: CollectionConfig = {
@@ -18,10 +26,18 @@ export const Grades: CollectionConfig = {
   admin: { defaultColumns: ['student', 'assessment', 'score'] },
   access: {
     read,
-    create: ({ req: { user } }) => user?.role === 'administrator' || user?.role === 'teacher',
+    create: ({ req: { user } }) => {
+      const role = getUser(user)?.role
+      return role === 'administrator' || role === 'teacher'
+    },
     update: ({ req: { user } }) => {
-      if (user?.role === 'administrator') return true
-      if (user?.role === 'teacher') return { [teacherPath]: { equals: user.id } }
+      const u = getUser(user)
+      if (!u) return false
+      if (u.role === 'administrator') return true
+      if (u.role === 'teacher') {
+        const where: Where = { [teacherPath]: { equals: u.id } }
+        return where
+      }
       return false
     },
     delete: isAdmin,
@@ -58,29 +74,50 @@ export const Grades: CollectionConfig = {
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         const record = { ...originalDoc, ...data }
+        const assessmentId = relId(record.assessment)
+        const studentId = relId(record.student)
+
+        if (!assessmentId || !studentId || typeof record.score !== 'number') {
+          throw new APIError('Dados da nota inválidos.', 400)
+        }
+
         const assessment = await req.payload.findByID({
           collection: 'assessments',
-          id: record.assessment,
+          id: assessmentId,
           depth: 0,
           req,
+          overrideAccess: true,
         })
+        const assignmentId = relId(assessment.teachingAssignment)
+        if (!assignmentId) {
+          throw new APIError('Avaliação sem atribuição válida.', 400)
+        }
+
         const [assignment, student] = await Promise.all([
           req.payload.findByID({
             collection: 'teaching-assignments',
-            id: assessment.teachingAssignment as string,
+            id: assignmentId,
             depth: 0,
             req,
+            overrideAccess: true,
           }),
-          req.payload.findByID({ collection: 'users', id: record.student, depth: 0, req }),
+          req.payload.findByID({
+            collection: 'users',
+            id: studentId,
+            depth: 0,
+            req,
+            overrideAccess: true,
+          }),
         ])
 
-        if (req.user?.role === 'teacher' && assignment.teacher !== req.user.id) {
+        const reqUser = getUser(req.user)
+        if (reqUser?.role === 'teacher' && relId(assignment.teacher) !== String(reqUser.id)) {
           throw new APIError('Essa turma não é sua.', 403)
         }
-        if (student.schoolClass !== assignment.schoolClass) {
+        if (relId(student.schoolClass) !== relId(assignment.schoolClass)) {
           throw new APIError('O aluno não pertence a essa turma.', 400)
         }
-        if (record.score > assessment.maxScore) {
+        if (typeof assessment.maxScore === 'number' && record.score > assessment.maxScore) {
           throw new APIError(`A nota máxima é ${assessment.maxScore}.`, 400)
         }
         return data
@@ -90,11 +127,12 @@ export const Grades: CollectionConfig = {
       async ({ doc, req }) => {
         const assessment = await req.payload.findByID({
           collection: 'assessments',
-          id: doc.assessment,
+          id: relId(doc.assessment) as string,
           depth: 0,
           req,
+          overrideAccess: true,
         })
-        await evaluateRisk(req, doc.student, assessment.teachingAssignment as string)
+        await evaluateRisk(req, doc.student, assessment.teachingAssignment)
       },
     ],
   },

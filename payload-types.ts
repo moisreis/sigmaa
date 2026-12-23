@@ -74,6 +74,7 @@ export interface Config {
     institutions: Institution;
     media: Media;
     questions: Question;
+    'risk-alerts': RiskAlert;
     users: User;
     'teaching-assignments': TeachingAssignment;
     'school-classes': SchoolClass;
@@ -92,6 +93,7 @@ export interface Config {
     institutions: InstitutionsSelect<false> | InstitutionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     questions: QuestionsSelect<false> | QuestionsSelect<true>;
+    'risk-alerts': RiskAlertsSelect<false> | RiskAlertsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'teaching-assignments': TeachingAssignmentsSelect<false> | TeachingAssignmentsSelect<true>;
     'school-classes': SchoolClassesSelect<false> | SchoolClassesSelect<true>;
@@ -572,6 +574,43 @@ export interface Institution {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "risk-alerts".
+ */
+export interface RiskAlert {
+  id: string;
+  /**
+   * Aluno relacionado ao alerta.
+   */
+  student: string | User;
+  /**
+   * Atribuição (turma/disciplina) em que o risco foi identificado.
+   */
+  teachingAssignment: string | TeachingAssignment;
+  /**
+   * Critério que gerou o alerta de risco.
+   */
+  criterion: 'average' | 'absence';
+  /**
+   * Valor observado para o critério (média ou % de faltas).
+   */
+  observed: number;
+  /**
+   * Situação atual do alerta.
+   */
+  status: 'open' | 'confirmed' | 'dismissed';
+  /**
+   * Justificativa obrigatória ao confirmar ou descartar o alerta.
+   */
+  justification?: string | null;
+  /**
+   * Usuário que revisou o alerta.
+   */
+  reviewedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -621,6 +660,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'questions';
         value: string | Question;
+      } | null)
+    | ({
+        relationTo: 'risk-alerts';
+        value: string | RiskAlert;
       } | null)
     | ({
         relationTo: 'users';
@@ -796,6 +839,21 @@ export interface QuestionsSelect<T extends boolean = true> {
         id?: T;
       };
   answerLines?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "risk-alerts_select".
+ */
+export interface RiskAlertsSelect<T extends boolean = true> {
+  student?: T;
+  teachingAssignment?: T;
+  criterion?: T;
+  observed?: T;
+  status?: T;
+  justification?: T;
+  reviewedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

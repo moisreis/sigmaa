@@ -17,6 +17,7 @@ import { TeachingAssignments } from './collections/TeachingAssignments'
 import { SchoolClasses } from './collections/SchoolClasses'
 import { Subjects } from './collections/Subject'
 import { Users } from './collections/Users'
+import { RiskAlerts } from './collections/RiskAlerts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -52,6 +53,7 @@ export default buildConfig({
     Institutions,
     Media,
     Questions,
+    RiskAlerts,
     Users,
     TeachingAssignments,
     SchoolClasses,
