@@ -8,7 +8,15 @@ const isStaff: Access = ({ req: { user } }) =>
 export const Exams: CollectionConfig = {
   slug: 'exams',
   labels: { singular: 'Prova', plural: 'Provas' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'assessment', 'registrationNumber'] },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'assessment', 'registrationNumber'],
+    components: {
+      edit: {
+        beforeDocumentControls: ['/src/components/admin/ExamActions#default'],
+      },
+    },
+  },
   access: {
     read: isStaff,
     create: isStaff,
