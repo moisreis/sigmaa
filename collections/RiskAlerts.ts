@@ -17,11 +17,25 @@ const read: Access = ({ req: { user } }) => {
   return where
 }
 
+const update: Access = ({ req: { user } }) => {
+  const u = getUser(user)
+  if (!u) return false
+  if (u.role === 'administrator') return true
+  if (u.role === 'teacher') {
+    const where: Where = { 'teachingAssignment.teacher': { equals: u.id } }
+    return where
+  }
+  return false
+}
+
 export const RiskAlerts: CollectionConfig = {
   slug: 'risk-alerts',
   labels: { singular: 'Alerta de risco', plural: 'Alertas de risco' },
-  admin: { defaultColumns: ['student', 'teachingAssignment', 'criterion', 'status'] },
-  access: { read, create: isAdmin, update: isAdmin, delete: isAdmin },
+  admin: {
+    defaultColumns: ['student', 'teachingAssignment', 'criterion', 'observed', 'status', 'updatedAt'],
+    description: 'Alertas gerados por média/frequência abaixo do limite. Dados sensíveis não são usados como critério.',
+  },
+  access: { read, create: isAdmin, update, delete: isAdmin },
   indexes: [{ fields: ['student', 'teachingAssignment', 'criterion'], unique: true }],
   fields: [
     {
@@ -30,7 +44,7 @@ export const RiskAlerts: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       required: true,
-      admin: { description: 'Aluno relacionado ao alerta.' },
+      admin: { description: 'Aluno relacionado ao alerta.', readOnly: true },
     },
     {
       name: 'teachingAssignment',
@@ -38,7 +52,7 @@ export const RiskAlerts: CollectionConfig = {
       type: 'relationship',
       relationTo: 'teaching-assignments',
       required: true,
-      admin: { description: 'Atribuição (turma/disciplina) em que o risco foi identificado.' },
+      admin: { description: 'Atribuição (turma/disciplina) em que o risco foi identificado.', readOnly: true },
     },
     {
       name: 'criterion',
@@ -49,14 +63,14 @@ export const RiskAlerts: CollectionConfig = {
         { label: 'Média', value: 'average' },
         { label: 'Faltas', value: 'absence' },
       ],
-      admin: { description: 'Critério que gerou o alerta de risco.' },
+      admin: { description: 'Critério que gerou o alerta de risco (somente média/frequência).', readOnly: true },
     },
     {
       name: 'observed',
       label: 'Valor observado',
       type: 'number',
       required: true,
-      admin: { placeholder: 'Ex.: 4.5', description: 'Valor observado para o critério (média ou % de faltas).' },
+      admin: { placeholder: 'Ex.: 4.5', description: 'Valor observado para o critério (média ou % de faltas).', readOnly: true },
     },
     {
       name: 'status',
@@ -77,7 +91,7 @@ export const RiskAlerts: CollectionConfig = {
       type: 'textarea',
       admin: {
         placeholder: 'Descreva a justificativa da revisão...',
-        description: 'Justificativa obrigatória ao confirmar ou descartar o alerta.',
+        description: 'Obrigatória ao confirmar ou descartar o alerta.',
       },
     },
     {
@@ -90,10 +104,21 @@ export const RiskAlerts: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
-      ({ data, originalDoc, req }) => {
-        if (originalDoc && data?.status && data.status !== originalDoc.status) {
-          if (!data.justification?.trim()) throw new APIError('Informe a justificativa.', 400)
-          data.reviewedBy = req.user?.id
+      ({ data, originalDoc, req, operation }) => {
+        if (operation === 'update') {
+          const nextStatus = data?.status ?? originalDoc?.status
+          const prevStatus = originalDoc?.status
+          if (nextStatus !== prevStatus) {
+            const justification = String(data?.justification ?? originalDoc?.justification ?? '').trim()
+            if (!justification) throw new APIError('Informe a justificativa da revisão.', 400)
+            data.justification = justification
+            data.reviewedBy = req.user?.id
+          }
+          // preserve system-managed fields on review
+          data.student = originalDoc?.student
+          data.teachingAssignment = originalDoc?.teachingAssignment
+          data.criterion = originalDoc?.criterion
+          data.observed = originalDoc?.observed
         }
         return data
       },

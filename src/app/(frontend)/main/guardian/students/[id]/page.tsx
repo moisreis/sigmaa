@@ -62,6 +62,12 @@ export default async function GuardianStudentPage({ params }: PageProps) {
                   <span style={{ color: 'var(--s-color-text-muted)' }}>{s.absences}/{s.lessons} faltas/aulas</span>
                 </div>
               </div>
+              {s.alerts.length > 0 && (
+                <div style={{ marginTop: 10, padding: 10, background: '#fff8f1', borderRadius: 8, fontSize: 13 }}>
+                  <strong>Alertas confirmados:</strong>{' '}
+                  {s.alerts.map((a) => `${a.criterion === 'average' ? 'Média' : 'Faltas'} (${a.observed.toLocaleString('pt-BR')}${a.criterion === 'absence' ? '%' : ''})`).join(' · ')}
+                </div>
+              )}
               {s.grades.length > 0 && (
                 <div style={{ marginTop: 10, display: 'grid', gap: 6 }}>
                   {s.grades.slice(0, 6).map((g) => (

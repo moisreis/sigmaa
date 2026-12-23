@@ -735,6 +735,8 @@ export interface Institution {
   createdAt: string;
 }
 /**
+ * Alertas gerados por média/frequência abaixo do limite. Dados sensíveis não são usados como critério.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "risk-alerts".
  */
@@ -749,7 +751,7 @@ export interface RiskAlert {
    */
   teachingAssignment: string | TeachingAssignment;
   /**
-   * Critério que gerou o alerta de risco.
+   * Critério que gerou o alerta de risco (somente média/frequência).
    */
   criterion: 'average' | 'absence';
   /**
@@ -761,7 +763,7 @@ export interface RiskAlert {
    */
   status: 'open' | 'confirmed' | 'dismissed';
   /**
-   * Justificativa obrigatória ao confirmar ou descartar o alerta.
+   * Obrigatória ao confirmar ou descartar o alerta.
    */
   justification?: string | null;
   /**

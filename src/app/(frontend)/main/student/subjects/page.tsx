@@ -30,7 +30,7 @@ function formatPct(value: number | null) {
 export default async function StudentSubjectsPage() {
   const user = await requireStudent()
   const payload = await getPayload({ config: configPromise })
-  const { subjects } = await getStudentSubjectSummaries(payload, String(user.id))
+  const { subjects, periodEvolution } = await getStudentSubjectSummaries(payload, String(user.id))
 
   return (
     <>
@@ -48,6 +48,20 @@ export default async function StudentSubjectsPage() {
           label="Minhas disciplinas"
         />
       </Container.Flex>
+
+      {periodEvolution.some((p) => p.average !== null) && (
+        <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-2)', paddingLeft: 'var(--s-spacing-6)' }}>
+          <Heading as="h2" size="h4" font="display" weight="medium" label="Evolução por período" />
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {periodEvolution.map((p) => (
+              <div key={p.periodId} style={{ padding: 12, border: '1px solid var(--s-color-border, #e5e7eb)', borderRadius: 8, minWidth: 140 }}>
+                <div style={{ fontSize: 12, color: 'var(--s-color-text-muted)' }}>{p.periodName}</div>
+                <div style={{ fontWeight: 600 }}>{p.average === null ? '—' : p.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
+              </div>
+            ))}
+          </div>
+        </Container.Flex>
+      )}
 
       <Container.Flex
         variant="row"

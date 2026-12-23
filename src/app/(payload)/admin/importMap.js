@@ -24,6 +24,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_752e223776e98db8a4cdcb99087248ae } from '../../../../src/components/graphics/Icon'
 import { default as default_1405480fd55b72f06e93f28de9756cce } from '../../../../src/components/graphics/Logo'
+import { default as default_551ae74fa44b191b37b3dc9669ebfeb2 } from '../../../../src/components/admin/RiskDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -54,5 +55,6 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/src/components/graphics/Icon#default": default_752e223776e98db8a4cdcb99087248ae,
   "/src/components/graphics/Logo#default": default_1405480fd55b72f06e93f28de9756cce,
+  "/src/components/admin/RiskDashboard#default": default_551ae74fa44b191b37b3dc9669ebfeb2,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

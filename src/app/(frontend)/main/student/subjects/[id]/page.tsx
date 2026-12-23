@@ -63,6 +63,23 @@ export default async function SubjectDetailPage({ params }: PageProps) {
         </Box>
       </Container.Flex>
 
+      {subject.alerts.length > 0 && (
+        <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-3)' }}>
+          <Heading as="h2" size="h4" font="display" weight="medium" label="Alertas confirmados" />
+          <div style={{ display: 'grid', gap: 8 }}>
+            {subject.alerts.map((a) => (
+              <Box key={a.id} padding={12}>
+                <strong>{a.criterion === 'average' ? 'Média abaixo do limite' : 'Frequência abaixo do limite'}</strong>
+                <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>
+                  Valor observado: {a.observed.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}{a.criterion === 'absence' ? '%' : ''}
+                </div>
+                {a.justification && <div style={{ marginTop: 6, fontSize: 13 }}>Justificativa: {a.justification}</div>}
+              </Box>
+            ))}
+          </div>
+        </Container.Flex>
+      )}
+
       <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-3)' }}>
         <Heading as="h2" size="h4" font="display" weight="medium" label="Notas" />
         {subject.grades.length === 0 ? (

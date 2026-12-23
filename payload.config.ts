@@ -46,6 +46,7 @@ export default buildConfig({
         Logo: '/src/components/graphics/Logo#default',
         Icon: '/src/components/graphics/Icon#default',
       },
+      afterDashboard: ['/src/components/admin/RiskDashboard#default'],
     },
   },
   collections: [
