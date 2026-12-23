@@ -1,0 +1,7 @@
+@use "sass:map";
+
+$border-radius: (
+  "radius-default": 0.5rem,
+  "radius-circle": 50%,
+  "radius-squircle": 1.25rem,
+);

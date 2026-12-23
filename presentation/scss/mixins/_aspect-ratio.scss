@@ -1,0 +1,49 @@
+@mixin aspect_Auto {
+  /* @mixin aspect_Auto */
+  aspect-ratio: auto;
+}
+
+@mixin aspect_Square {
+  /* @mixin aspect_Square */
+  aspect-ratio: 1 / 1;
+}
+
+@mixin aspect_Video {
+  /* @mixin aspect_Video */
+  aspect-ratio: 16 / 9;
+}
+
+@mixin aspect_4_3 {
+  /* @mixin aspect_4_3 */
+  aspect-ratio: 4 / 3;
+}
+
+@mixin aspect_16_9 {
+  /* @mixin aspect_16_9 */
+  aspect-ratio: 16 / 9;
+}
+
+@mixin aspect_21_9 {
+  /* @mixin aspect_21_9 */
+  aspect-ratio: 21 / 9;
+}
+
+@mixin aspect_3_2 {
+  /* @mixin aspect_3_2 */
+  aspect-ratio: 3 / 2;
+}
+
+@mixin aspect_2_3 {
+  /* @mixin aspect_2_3 */
+  aspect-ratio: 2 / 3;
+}
+
+@mixin aspect_3_4 {
+  /* @mixin aspect_3_4 */
+  aspect-ratio: 3 / 4;
+}
+
+@mixin aspect_9_16 {
+  /* @mixin aspect_9_16 */
+  aspect-ratio: 9 / 16;
+}

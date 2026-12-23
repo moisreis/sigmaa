@@ -1,0 +1,95 @@
+@mixin grid_1 {
+  /* @mixin grid_1 */
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+@mixin grid_2 {
+  /* @mixin grid_2 */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@mixin grid_3 {
+  /* @mixin grid_3 */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@mixin grid_4 {
+  /* @mixin grid_4 */
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@mixin grid_5 {
+  /* @mixin grid_5 */
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@mixin grid_6 {
+  /* @mixin grid_6 */
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@mixin grid_7 {
+  /* @mixin grid_7 */
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+@mixin grid_8 {
+  /* @mixin grid_8 */
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+@mixin grid_9 {
+  /* @mixin grid_9 */
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+@mixin grid_10 {
+  /* @mixin grid_10 */
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+@mixin grid_11 {
+  /* @mixin grid_11 */
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+}
+
+@mixin grid_12 {
+  /* @mixin grid_12 */
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+@mixin grid_13 {
+  /* @mixin grid_13 */
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+}
+
+@mixin grid_14 {
+  /* @mixin grid_14 */
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+}
+
+@mixin grid_15 {
+  /* @mixin grid_15 */
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+}
+
+@mixin grid_16 {
+  /* @mixin grid_16 */
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+}

@@ -1,0 +1,36 @@
+$spacing: (1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 40);
+
+.separator {
+  --thickness: 1px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: none;
+  background-color: var(--s-color-tertiary-200);
+
+  &__horizontal {
+    align-self: stretch;
+    width: 100%;
+    height: var(--thickness);
+  }
+
+  &__vertical {
+    align-self: stretch;
+    width: var(--thickness);
+    min-height: 1em;
+  }
+
+  &__thickness_1 { --thickness: 1px; }
+  &__thickness_2 { --thickness: 2px; }
+  &__thickness_4 { --thickness: 4px; }
+
+  &__tone_subtle { background-color: var(--s-color-base-border); }
+  &__tone_default { background-color: var(--s-color-tertiary-200); }
+  &__tone_strong { background-color: var(--s-color-tertiary-400); }
+  &__tone_primary { background-color: var(--s-color-primary-300); }
+  &__tone_secondary { background-color: var(--s-color-secondary-300); }
+
+  @each $n in $spacing {
+    &__horizontal.separator__spacing_#{$n} { margin-block: var(--s-spacing-#{$n}); }
+    &__vertical.separator__spacing_#{$n} { margin-inline: var(--s-spacing-#{$n}); }
+  }
+}

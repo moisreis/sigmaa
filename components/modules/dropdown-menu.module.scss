@@ -1,0 +1,125 @@
+.dropdown {
+  &__trigger {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 100%;
+
+    &:hover,
+    &:focus,
+    &:focus-visible {
+      outline: 2px solid var(--s-color-secondary-600);
+      outline-offset: 1px;
+    }
+  }
+
+  &__content {
+    min-width: 220px;
+    padding: var(--s-spacing-2);
+    background-color: var(--s-color-base-surface);
+    border: 1px solid var(--s-color-base-border);
+    font-family: var(--s-font-body);
+    color: var(--s-color-text-body);
+    z-index: 50;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+
+    &[data-side='top'] {
+      animation-name: slideDownAndFade;
+    }
+
+    &[data-side='right'] {
+      animation-name: slideLeftAndFade;
+    }
+
+    &[data-side='bottom'] {
+      animation-name: slideUpAndFade;
+    }
+
+    &[data-side='left'] {
+      animation-name: slideRightAndFade;
+    }
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-spacing-2);
+  }
+
+  &__item {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+  }
+
+  &__label {
+    padding: var(--s-spacing-2) var(--s-spacing-4);
+    font-size: var(--s-font-size-2);
+    font-weight: 400;
+    font-family: var(--s-font-display);
+    color: var(--s-color-text-muted);
+  }
+
+    &__caption {
+    padding: var(--s-spacing-2) var(--s-spacing-4);
+    font-size: var(--s-font-size-2);
+    font-weight: 400;
+    font-family: var(--s-font-display);
+    color: var(--s-color-text-muted);
+  }
+
+  &__separator {
+    height: 1px;
+    margin: var(--s-spacing-2) 0;
+    background-color: var(--s-color-base-border);
+  }
+}
+
+@keyframes slideUpAndFade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideRightAndFade {
+  from {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideDownAndFade {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideLeftAndFade {
+  from {
+    opacity: 0;
+    transform: translateX(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

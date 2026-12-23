@@ -1,0 +1,22 @@
+@use '../../presentation/scss/mixins' as m;
+
+.headerbar {
+  @include m.grid_2;
+  height: 56px;
+  width: 100vw;
+  padding: 0 var(--s-spacing-4);
+  background-color: transparent;
+  backdrop-filter: blur(16px);
+
+  &__brand {
+    @include m.flex_Row--start;
+    align-items: center;
+    gap: var(--s-spacing-3);
+  }
+
+  &__actions {
+        @include m.flex_Row--end;
+    align-items: center;
+    gap: var(--s-spacing-3);
+  }
+}

@@ -1,0 +1,118 @@
+@use '../../presentation/scss/mixins' as m;
+
+.stat {
+  @include m.flex_Col;
+  border: none;
+  gap: var(--s-spacing-2);
+  padding: var(--s-spacing-6);
+  background-color: var(--s-color-primary-100);
+  font-family: var(--s-font-body);
+  font-size: var(--s-font-size-2);
+  color: var(--s-color-text-body);
+  width: 100%;
+  min-height: 144px;
+
+  &:hover {
+        outline: 2px solid var(--s-color-secondary-600);
+    outline-offset: 1px;
+  }
+
+  --stat-value-color: currentColor;
+  --stat-label-color: var(--s-color-text-muted);
+  --stat-label-opacity: 1;
+  --stat-hint-opacity: 0.75;
+  --stat-icon-opacity: 1;
+  --stat-icon-bg: var(--s-color-base-surface);
+  --stat-icon-color: var(--s-color-primary-950);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-spacing-2);
+  }
+
+  &__label {
+    color: var(--stat-label-color);
+    opacity: var(--stat-label-opacity);
+    font-size: var(--s-font-size-2);
+    font-family: var(--s-font-display);
+    text-transform: capitalize;
+  }
+
+  &__icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    opacity: var(--stat-icon-opacity);
+    background-color: var(--stat-icon-bg);
+    color: var(--stat-icon-color);
+  }
+
+  &__value {
+    font-size: var(--s-font-size-9);
+    font-weight: 600;
+    line-height: 1.1;
+    font-family: var(--s-font-display);
+    text-transform: capitalize;
+    color: var(--stat-value-color);
+  }
+
+  &__hint {
+    font-size: 12px;
+    opacity: var(--stat-hint-opacity);
+  }
+
+  &__chart {
+    margin-top: var(--s-spacing-2);
+    min-width: 0;
+  }
+
+  &__plain .stat__value {
+    margin-top: auto;
+  }
+
+  &__accent {
+    background-color: var(--s-color-base-surface);
+    color: var(--s-color-text-body);
+    --stat-icon-bg: var(--s-color-primary-400);
+    --stat-icon-color: var(--s-color-primary-950);
+  }
+
+  &__primary {
+    background-color: var(--s-color-secondary-700);
+    color: var(--s-color-primary-50);
+    --stat-label-color: currentColor;
+    --stat-label-opacity: 0.85;
+    --stat-hint-opacity: 0.85;
+    --stat-icon-bg: color-mix(in srgb, var(--s-color-primary-50) 20%, transparent);
+    --stat-icon-color: var(--s-color-primary-50);
+  }
+
+  &__secondary {
+    background-color: var(--s-color-primary-100);
+    color: var(--s-color-primary-950);
+    --stat-icon-bg: var(--s-color-base-surface);
+    --stat-icon-color: var(--s-color-primary-950);
+  }
+
+  &__danger {
+    background-color: var(--s-color-danger-700);
+    color: var(--s-color-danger-50);
+    --stat-label-color: currentColor;
+    --stat-label-opacity: 0.85;
+    --stat-hint-opacity: 0.85;
+    --stat-icon-bg: color-mix(in srgb, var(--s-color-danger-50) 20%, transparent);
+    --stat-icon-color: var(--s-color-danger-50);
+  }
+
+  &__warning {
+    border: 1px solid var(--s-color-secondary-700);
+    --stat-value-color: var(--s-color-secondary-700);
+    --stat-icon-bg: var(--s-color-secondary-700);
+    --stat-icon-color: var(--s-color-primary-50);
+  }
+}

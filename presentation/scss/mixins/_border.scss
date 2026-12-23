@@ -1,0 +1,36 @@
+@mixin border {
+  /* @mixin border */
+  border: 1px solid var(--s-color-base-border);
+}
+
+@mixin border_Left {
+  /* @mixin border_Left */
+  border-left: 1px solid var(--s-color-base-border);
+}
+
+@mixin border_Right {
+  /* @mixin border_Right */
+  border-right: 1px solid var(--s-color-base-border);
+}
+
+@mixin border_X {
+  /* @mixin border_X */
+  border-right: 1px solid var(--s-color-base-border);
+  border-left: 1px solid var(--s-color-base-border);
+}
+
+@mixin border_Top {
+  /* @mixin border_Top */
+  border-top: 1px solid var(--s-color-base-border);
+}
+
+@mixin border_Bottom {
+  /* @mixin border_Bottom */
+  border-bottom: 1px solid var(--s-color-base-border);
+}
+
+@mixin border_Y {
+  /* @mixin border_Y */
+  border-top: 1px solid var(--s-color-base-border);
+  border-bottom: 1px solid var(--s-color-base-border);
+}

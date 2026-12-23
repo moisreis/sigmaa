@@ -1,0 +1,39 @@
+@use 'sass:map';
+@use '../tokens' as t;
+
+:root {
+  @each $colorname, $palette in t.$palettes {
+    @each $key, $value in $palette {
+      $keyname: '--s-color-' + $colorname + '-' + $key;
+      #{$keyname}: #{$value};
+    }
+  }
+
+  @each $group, $items in t.$semantic {
+    @each $name, $value in $items {
+      --s-color-#{$group}-#{$name}: #{$value};
+    }
+  }
+
+  @each $group, $items in t.$status {
+    @each $name, $value in $items {
+      --s-color-#{$group}-#{$name}: #{$value};
+    }
+  }
+
+  @each $name, $stack in t.$fonts {
+    --s-font-#{$name}: #{$stack};
+  }
+
+  @each $name, $stack in t.$font-size {
+    --s-font-size-#{$name}: #{$stack};
+  }
+
+  @each $step, $value in t.$spacing {
+    --s-spacing-#{$step}: #{$value};
+  }
+
+  @each $key, $value in t.$border-radius {
+    --s-#{$key}: #{$value};
+  }
+}

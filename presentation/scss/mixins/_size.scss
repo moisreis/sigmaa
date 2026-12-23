@@ -1,0 +1,71 @@
+@mixin size_1 {
+  /* @mixin size_1 */
+  width: var(--s-spacing-1);
+  height: var(--s-spacing-1);
+}
+
+@mixin size_2 {
+  /* @mixin size_2 */
+  width: var(--s-spacing-2);
+  height: var(--s-spacing-2);
+}
+
+@mixin size_3 {
+  /* @mixin size_3 */
+  width: var(--s-spacing-3);
+  height: var(--s-spacing-3);
+}
+
+@mixin size_4 {
+  /* @mixin size_4 */
+  width: var(--s-spacing-4);
+  height: var(--s-spacing-4);
+}
+
+@mixin size_6 {
+  /* @mixin size_6 */
+  width: var(--s-spacing-6);
+  height: var(--s-spacing-6);
+}
+
+@mixin size_8 {
+  /* @mixin size_8 */
+  width: var(--s-spacing-8);
+  height: var(--s-spacing-8);
+}
+
+@mixin size_10 {
+  /* @mixin size_10 */
+  width: var(--s-spacing-10);
+  height: var(--s-spacing-10);
+}
+
+@mixin size_12 {
+  /* @mixin size_12 */
+  width: var(--s-spacing-12);
+  height: var(--s-spacing-12);
+}
+
+@mixin size_16 {
+  /* @mixin size_16 */
+  width: var(--s-spacing-16);
+  height: var(--s-spacing-16);
+}
+
+@mixin size_20 {
+  /* @mixin size_20 */
+  width: var(--s-spacing-20);
+  height: var(--s-spacing-20);
+}
+
+@mixin size_24 {
+  /* @mixin size_24 */
+  width: var(--s-spacing-24);
+  height: var(--s-spacing-24);
+}
+
+@mixin size_40 {
+  /* @mixin size_40 */
+  width: var(--s-spacing-40);
+  height: var(--s-spacing-40);
+}

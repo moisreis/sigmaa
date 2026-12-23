@@ -1,0 +1,13 @@
+@mixin media($query) {
+  @if $query == smartphone_and_Up {
+    @media (min-width: 30rem) { @content; }
+  } @else if $query == tablet_and_Up {
+    @media (min-width: 48rem) { @content; }
+  } @else if $query == laptop_and_Up {
+    @media (min-width: 64rem) { @content; }
+  } @else if $query == desktop_and_Up {
+    @media (min-width: 80rem) { @content; }
+  } @else {
+    @warn "Unknown media query: #{$query}";
+  }
+}

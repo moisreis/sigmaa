@@ -1,0 +1,29 @@
+@use '../../presentation/scss/mixins' as m;
+
+.sidebar {
+    @include m.flex_Col--start;
+    width: 256px;
+    height: calc(100vh - 56px);
+    padding: var(--s-spacing-2) 0;
+    position: sticky;
+    top: 56px;
+
+    &__group {
+        @include m.flex_Col--start;
+        padding: var(--s-spacing-4);
+        gap: var(--s-spacing-4);
+
+        &_title {
+            font-family: var(--s-font-display);
+            font-size: var(--s-font-size-1);
+            font-weight: 500;
+            color: var(--s-color-text-muted);
+            font-weight: 400
+        }
+
+        &_buttons {
+                    @include m.flex_Col--start;
+        gap: var(--s-spacing-2);
+        }
+    }
+}

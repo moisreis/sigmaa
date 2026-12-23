@@ -1,0 +1,26 @@
+.chart {
+  --chart-color: currentColor;
+  --chart-ref: currentColor;
+  --chart-text: currentColor;
+  --chart-grid: color-mix(in srgb, currentColor 25%, transparent);
+
+  width: 100%;
+  min-width: 0;
+  font-family: var(--s-font-body);
+
+  &__muted {
+    --chart-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+
+  &__warning {
+    --chart-color: var(--s-color-secondary-700);
+  }
+
+  :global(.recharts-cartesian-axis-tick-value) {
+    font-family: var(--s-font-body);
+  }
+
+  :global(.recharts-bar-rectangle:hover) {
+    opacity: 0.8;
+  }
+}

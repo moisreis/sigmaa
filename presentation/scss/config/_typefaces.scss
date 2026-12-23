@@ -1,0 +1,223 @@
+@font-face {
+  font-family: "Neue Haas Grotesk Text";
+  src: url("../../static/fonts/neue-haas-grotesk-text/neue-haas-grotesk-text-pro-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Text";
+  src: url("../../static/fonts/neue-haas-grotesk-text/neue-haas-grotesk-text-pro-regular-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Text";
+  src: url("../../static/fonts/neue-haas-grotesk-text/neue-haas-grotesk-text-pro-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Text";
+  src: url("../../static/fonts/neue-haas-grotesk-text/neue-haas-grotesk-text-pro-medium-italic.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Text";
+  src: url("../../static/fonts/neue-haas-grotesk-text/neue-haas-grotesk-text-pro-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Text";
+  src: url("../../static/fonts/neue-haas-grotesk-text/neue-haas-grotesk-text-pro-bold-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-ultra-thin.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-ultra-thin-italic.otf") format("opentype");
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-thin.otf") format("opentype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-thin-italic.otf") format("opentype");
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-extra-light.otf") format("opentype");
+  font-weight: 250;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-extra-light-italic.otf") format("opentype");
+  font-weight: 250;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-light-italic.otf") format("opentype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-regular-italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-medium-italic.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-bold-italic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-black.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("../../static/fonts/neue-haas-grotesk-display-pro/neue-haas-grotesk-display-pro-black-italic.otf") format("opentype");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("../../static/fonts/stack-sans-notch/stack-sans-notch-extra-light.ttf") format("truetype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("../../static/fonts/stack-sans-notch/stack-sans-notch-light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("../../static/fonts/stack-sans-notch/stack-sans-notch-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("../../static/fonts/stack-sans-notch/stack-sans-notch-medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("../../static/fonts/stack-sans-notch/stack-sans-notch-semi-bold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Stack Sans Notch";
+  src: url("../../static/fonts/stack-sans-notch/stack-sans-notch-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

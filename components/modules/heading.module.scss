@@ -1,0 +1,96 @@
+@use '../../presentation/scss/mixins' as m;
+
+@mixin scale($base, $line-height, $tracking: 0) {
+  font-size: var(--s-font-size-#{$base});
+  line-height: $line-height;
+  letter-spacing: $tracking;
+}
+
+.heading {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--s-font-heading);
+  color: var(--s-color-text-heading);
+  text-wrap: balance;
+
+  &__display {
+    @include scale(9, 1.05, -0.03em);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-11); }
+    @include m.media(laptop_and_Up) { font-size: var(--s-font-size-12); }
+  }
+
+  &__h1 {
+    @include scale(8, 1.1, -0.025em);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-9); }
+    @include m.media(laptop_and_Up) { font-size: var(--s-font-size-10); }
+  }
+
+  &__h2 {
+    @include scale(7, 1.15, -0.02em);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-8); }
+    @include m.media(laptop_and_Up) { font-size: var(--s-font-size-9); }
+  }
+
+  &__h3 {
+    @include scale(6, 1.2, -0.015em);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-7); }
+    @include m.media(laptop_and_Up) { font-size: var(--s-font-size-8); }
+  }
+
+  &__h4 {
+    @include scale(5, 1.25, -0.01em);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-6); }
+    @include m.media(laptop_and_Up) { font-size: var(--s-font-size-7); }
+  }
+
+  &__h5 {
+    @include scale(4, 1.3);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-5); }
+  }
+
+  &__h6 {
+    @include scale(3, 1.4);
+    @include m.media(tablet_and_Up) { font-size: var(--s-font-size-4); }
+  }
+
+  &__body {
+    @include scale(3, 1.5);
+    font-family: var(--s-font-body);
+  }
+
+  &__small {
+    @include scale(2, 1.4);
+    font-family: var(--s-font-body);
+  }
+
+  &__caption {
+    @include scale(1, 1.35, 0.01em);
+    font-family: var(--s-font-body);
+  }
+
+  &__light { font-weight: 300; }
+  &__regular { font-weight: 400; }
+  &__medium { font-weight: 500; }
+  &__bold { font-weight: 700; }
+
+  &__tone_heading { color: var(--s-color-text-heading); }
+  &__tone_body { color: var(--s-color-text-body); }
+  &__tone_muted { color: var(--s-color-text-muted); }
+  &__tone_primary { color: var(--s-color-primary-800); }
+  &__tone_secondary { color: var(--s-color-secondary-700); }
+
+  &__align_start { text-align: start; }
+  &__align_center { text-align: center; }
+  &__align_end { text-align: end; }
+  
+  &__font_heading { font-family: var(--s-font-heading); }
+  &__font_body { font-family: var(--s-font-body); }
+  &__font_display { font-family: var(--s-font-display); }
+
+  &__truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

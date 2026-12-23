@@ -1,0 +1,109 @@
+@mixin flex {
+  /* @mixin flex */
+  display: flex;
+}
+
+@mixin flex_Row {
+  /* @mixin flex_Row */
+  display: flex;
+  flex-direction: row;
+}
+
+@mixin flex_Row--center {
+  /* @mixin flex_Row--center */
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+@mixin flex_Row--start {
+  /* @mixin flex_Row--start */
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+@mixin flex_Row--end {
+  /* @mixin flex_Row--end */
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+@mixin flex_Row--between {
+  /* @mixin flex_Row--between */
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+@mixin flex_Row--around {
+  /* @mixin flex_Row--around */
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+
+@mixin flex_Row--middle {
+  /* @mixin flex_Row--middle */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+@mixin flex_Row--centerMiddle {
+  /* @mixin flex_Row--centerMiddle */
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin flex_Col {
+  /* @mixin flex_Col */
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex_Col--center {
+  /* @mixin flex_Col--center */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@mixin flex_Col--start {
+  /* @mixin flex_Col--start */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+@mixin flex_Col--end {
+  /* @mixin flex_Col--end */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+@mixin flex_Col--between {
+  /* @mixin flex_Col--between */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@mixin flex_Col--middle {
+  /* @mixin flex_Col--middle */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@mixin flex_Col--centerMiddle {
+  /* @mixin flex_Col--centerMiddle */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
