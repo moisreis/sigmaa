@@ -60,15 +60,16 @@ export default async function AppSidebar() {
               <Sidebar.Button variant="accent" label="Início" icon={<Button.Icon icon={Home01Icon} />} />
             </Link>
             <Link href="/main/guardian/announcements" style={{ textDecoration: 'none' }}>
-              <Link href="/main/student/announcements" style={{ textDecoration: 'none' }}>
-            <Sidebar.Button label="Avisos" icon={<Button.Icon icon={SchoolBell01FreeIcons} />} />
-          </Link>
+              <Sidebar.Button label="Avisos" icon={<Button.Icon icon={SchoolBell01FreeIcons} />} />
             </Link>
             <Link href="/main/guardian/messages" style={{ textDecoration: 'none' }}>
               <Sidebar.Button label="Mensagens" icon={<Button.Icon icon={SchoolReportCardFreeIcons} />} />
             </Link>
             <Link href="/main/guardian/notifications" style={{ textDecoration: 'none' }}>
               <Sidebar.Button label="Notificações" icon={<Button.Icon icon={CalendarCheck} />} />
+            </Link>
+            <Link href="/main/guardian/documents" style={{ textDecoration: 'none' }}>
+              <Sidebar.Button label="Documentos" icon={<Button.Icon icon={BookEditIcon} />} />
             </Link>
           </Sidebar.GroupButtons>
         </Sidebar.Group>
@@ -104,17 +105,18 @@ export default async function AppSidebar() {
       <Sidebar.Group>
         <Sidebar.GroupTitle>Comunicação</Sidebar.GroupTitle>
         <Sidebar.GroupButtons>
-          <Sidebar.Button label="Avisos" icon={<Button.Icon icon={SchoolBell01FreeIcons} />} />
+          <Link href="/main/student/announcements" style={{ textDecoration: 'none' }}>
+            <Sidebar.Button label="Avisos" icon={<Button.Icon icon={SchoolBell01FreeIcons} />} />
+          </Link>
         </Sidebar.GroupButtons>
       </Sidebar.Group>
 
       <Sidebar.Group>
         <Sidebar.GroupTitle>Secretaria</Sidebar.GroupTitle>
         <Sidebar.GroupButtons>
-          <Sidebar.Button
-            label="Documentos"
-            icon={<Button.Icon icon={SchoolReportCardFreeIcons} />}
-          />
+          <Link href="/main/student/documents" style={{ textDecoration: 'none' }}>
+            <Sidebar.Button label="Documentos" icon={<Button.Icon icon={SchoolReportCardFreeIcons} />} />
+          </Link>
         </Sidebar.GroupButtons>
       </Sidebar.Group>
     </Sidebar>
