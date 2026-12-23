@@ -9,6 +9,7 @@ import { pt } from '@payloadcms/translations/languages/pt'
 import { Attendance } from './collections/Attendance'
 import { AcademicPeriods } from './collections/AcademicPeriods'
 import { Assessments } from './collections/Assessments'
+import { AuditLogs } from './collections/AuditLogs'
 import { Enrollments } from './collections/Enrollments'
 import { Exams } from './collections/Exams'
 import { Grades } from './collections/Grades'
@@ -51,6 +52,7 @@ export default buildConfig({
     AcademicPeriods,
     Attendance,
     Assessments,
+    AuditLogs,
     Enrollments,
     Exams,
     Grades,

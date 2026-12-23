@@ -2,6 +2,7 @@ import { APIError, type Access, type CollectionConfig, type Where } from 'payloa
 import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
 import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
+import { logAuditChange, pickFields } from '../lib/audit'
 
 const teacherPath = 'assessment.teachingAssignment.teacher'
 
@@ -134,7 +135,19 @@ export const Grades: CollectionConfig = {
       },
     ],
     afterChange: [
-      async ({ doc, req }) => {
+      async ({ doc, previousDoc, req, operation }) => {
+        await logAuditChange({
+          req,
+          collection: 'grades',
+          action: operation === 'create' ? 'create' : 'update',
+          documentId: doc.id,
+          previousValues: previousDoc
+            ? pickFields(previousDoc as Record<string, unknown>, ['student', 'assessment', 'score'])
+            : null,
+          newValues: pickFields(doc as Record<string, unknown>, ['student', 'assessment', 'score']),
+          context: { student: relId(doc.student), assessment: relId(doc.assessment) },
+        })
+
         const assessment = await req.payload.findByID({
           collection: 'assessments',
           id: relId(doc.assessment) as string,
@@ -143,6 +156,19 @@ export const Grades: CollectionConfig = {
           overrideAccess: true,
         })
         await evaluateRisk(req, doc.student, assessment.teachingAssignment)
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        await logAuditChange({
+          req,
+          collection: 'grades',
+          action: 'delete',
+          documentId: doc.id,
+          previousValues: pickFields(doc as Record<string, unknown>, ['student', 'assessment', 'score']),
+          newValues: null,
+          context: { student: relId(doc.student), assessment: relId(doc.assessment) },
+        })
       },
     ],
   },

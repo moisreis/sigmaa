@@ -70,6 +70,7 @@ export interface Config {
     'academic-periods': AcademicPeriod;
     attendance: Attendance;
     assessments: Assessment;
+    'audit-logs': AuditLog;
     enrollments: Enrollment;
     exams: Exam;
     grades: Grade;
@@ -91,6 +92,7 @@ export interface Config {
     'academic-periods': AcademicPeriodsSelect<false> | AcademicPeriodsSelect<true>;
     attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     assessments: AssessmentsSelect<false> | AssessmentsSelect<true>;
+    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     enrollments: EnrollmentsSelect<false> | EnrollmentsSelect<true>;
     exams: ExamsSelect<false> | ExamsSelect<true>;
     grades: GradesSelect<false> | GradesSelect<true>;
@@ -319,7 +321,7 @@ export interface User {
    */
   guardians?: (string | User)[] | null;
   /**
-   * Turma atual do aluno.
+   * Turma atual do aluno (sincronizada pela matrícula ativa; histórico em Matrículas).
    */
   schoolClass?: (string | null) | SchoolClass;
   city?: string | null;
@@ -406,6 +408,70 @@ export interface Assessment {
    * Data em que a avaliação foi ou será aplicada.
    */
   appliedOn?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Histórico de alterações em registros acadêmicos (notas e frequência).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs".
+ */
+export interface AuditLog {
+  id: string;
+  /**
+   * Coleção onde a alteração ocorreu.
+   */
+  collection: 'grades' | 'attendance';
+  action: 'create' | 'update' | 'delete';
+  /**
+   * ID do registro alterado.
+   */
+  documentId: string;
+  /**
+   * Usuário responsável pela alteração.
+   */
+  changedBy?: (string | null) | User;
+  /**
+   * Data e hora da alteração.
+   */
+  changedAt: string;
+  /**
+   * Valores antes da alteração.
+   */
+  previousValues?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Valores após a alteração.
+   */
+  newValues?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Dados adicionais para identificação do registro.
+   */
+  context?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -742,6 +808,10 @@ export interface PayloadLockedDocument {
         value: string | Assessment;
       } | null)
     | ({
+        relationTo: 'audit-logs';
+        value: string | AuditLog;
+      } | null)
+    | ({
         relationTo: 'enrollments';
         value: string | Enrollment;
       } | null)
@@ -863,6 +933,22 @@ export interface AssessmentsSelect<T extends boolean = true> {
   weight?: T;
   maxScore?: T;
   appliedOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs_select".
+ */
+export interface AuditLogsSelect<T extends boolean = true> {
+  collection?: T;
+  action?: T;
+  documentId?: T;
+  changedBy?: T;
+  changedAt?: T;
+  previousValues?: T;
+  newValues?: T;
+  context?: T;
   updatedAt?: T;
   createdAt?: T;
 }

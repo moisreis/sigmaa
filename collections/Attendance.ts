@@ -2,6 +2,7 @@ import { APIError, type Access, type CollectionConfig, type Where } from 'payloa
 import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
 import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
+import { logAuditChange, pickFields } from '../lib/audit'
 
 const read: Access = ({ req: { user } }) => {
   const u = getUser(user)
@@ -79,7 +80,7 @@ export const Attendance: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
-      async ({ data, originalDoc, req }) => {
+      async ({ data, originalDoc, req, operation }) => {
         const record = { ...originalDoc, ...data }
         const teachingAssignmentId = relId(record.teachingAssignment)
         const studentId = relId(record.student)
@@ -126,8 +127,32 @@ export const Attendance: CollectionConfig = {
       },
     ],
     afterChange: [
-      async ({ doc, req }) => {
+      async ({ doc, previousDoc, req, operation }) => {
+        await logAuditChange({
+          req,
+          collection: 'attendance',
+          action: operation === 'create' ? 'create' : 'update',
+          documentId: doc.id,
+          previousValues: previousDoc
+            ? pickFields(previousDoc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present'])
+            : null,
+          newValues: pickFields(doc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present']),
+          context: { student: relId(doc.student), teachingAssignment: relId(doc.teachingAssignment) },
+        })
         await evaluateRisk(req, doc.student, doc.teachingAssignment)
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        await logAuditChange({
+          req,
+          collection: 'attendance',
+          action: 'delete',
+          documentId: doc.id,
+          previousValues: pickFields(doc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present']),
+          newValues: null,
+          context: { student: relId(doc.student), teachingAssignment: relId(doc.teachingAssignment) },
+        })
       },
     ],
   },

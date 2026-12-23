@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { calculateAverage, getAcademicSettings } from './gradeCalculation'
 
 type Sum = { total: number; weight: number }
 
@@ -10,47 +11,63 @@ const add = (sum: Sum | undefined, value: number, weight: number): Sum => ({
 const round = (value: number) => Math.round(value * 100) / 100
 
 export async function calculateCrm(payload: Payload, schoolClass: string) {
+  const settings = await getAcademicSettings(payload)
+
   const { docs: assignments } = await payload.find({
     collection: 'teaching-assignments',
     where: { schoolClass: { equals: schoolClass } },
     depth: 0,
     pagination: false,
+    overrideAccess: true,
   })
-  if (!assignments.length) return { crm: null, students: [] }
+  if (!assignments.length) return { crm: null, students: [] as { student: string; cr: number }[] }
 
-  const workloads = new Map(assignments.map((a) => [a.id, a.workload]))
+  const workloads = new Map(assignments.map((a) => [String(a.id), (a as { workload?: number }).workload ?? 1]))
 
   const { docs: grades } = await payload.find({
     collection: 'grades',
     where: { 'assessment.teachingAssignment': { in: [...workloads.keys()] } },
     depth: 1,
     pagination: false,
+    overrideAccess: true,
   })
 
-  // student -> subject (assignment) -> weighted sum
-  const byStudent = new Map<string, Map<string, Sum>>()
+  // student -> subject (assignment) -> grades[]
+  const byStudent = new Map<string, Map<string, { score: number; maxScore: number; weight: number }[]>>()
 
-  for (const { student, assessment, score } of grades) {
-    if (typeof assessment !== 'object' || !assessment.maxScore || !assessment.weight) continue
-    const studentId = typeof student === 'object' ? student.id : student
+  for (const grade of grades) {
+    const assessment = grade.assessment
+    if (typeof assessment !== 'object' || assessment === null) continue
+    const maxScore = typeof assessment.maxScore === 'number' ? assessment.maxScore : 0
+    if (maxScore <= 0) continue
+    const weight = typeof assessment.weight === 'number' ? assessment.weight : 1
+
+    const student = grade.student
+    const studentId = typeof student === 'object' && student ? String((student as { id: unknown }).id) : String(student)
     const assignment = assessment.teachingAssignment
-    const assignmentId = typeof assignment === 'object' ? assignment.id : assignment
+    const assignmentId = typeof assignment === 'object' && assignment ? String((assignment as { id: unknown }).id) : String(assignment)
 
-    const subjects = byStudent.get(studentId) ?? new Map<string, Sum>()
-    const value = (score / assessment.maxScore) * 10
-    subjects.set(assignmentId, add(subjects.get(assignmentId), value, assessment.weight))
+    const subjects = byStudent.get(studentId) ?? new Map()
+    const list = subjects.get(assignmentId) ?? []
+    const score = typeof grade.score === 'number' ? grade.score : Number(grade.score)
+    if (!Number.isNaN(score)) list.push({ score, maxScore, weight })
+    subjects.set(assignmentId, list)
     byStudent.set(studentId, subjects)
   }
 
   const students = [...byStudent].map(([student, subjects]) => {
     let cr: Sum | undefined
-    for (const [assignmentId, { total, weight }] of subjects) {
-      cr = add(cr, total / weight, workloads.get(assignmentId) ?? 0)
+    for (const [assignmentId, list] of subjects) {
+      const avg = calculateAverage(list, settings.averageCalculationRule)
+      if (avg === null) continue
+      cr = add(cr, avg, workloads.get(assignmentId) ?? 0)
     }
-    return { student, cr: cr!.total / cr!.weight }
-  })
+    if (!cr || cr.weight === 0) return { student, cr: 0 }
+    return { student, cr: cr.total / cr.weight }
+  }).filter((s) => s.cr > 0 || byStudent.get(s.student)?.size)
 
-  const crm = students.length ? students.reduce((sum, s) => sum + s.cr, 0) / students.length : null
+  const validForCrm = students.filter((s) => s.cr > 0)
+  const crm = validForCrm.length ? validForCrm.reduce((sum, s) => sum + s.cr, 0) / validForCrm.length : null
 
   return {
     crm: crm === null ? null : round(crm),

@@ -19,6 +19,7 @@ import { calculateCrm } from '@@/lib/calculateCrm'
 import { calculateAverageAttendance } from '@@/lib/calculateAverageAttendance'
 import type { SchoolClass, User } from '@@/payload-types'
 import { resolveCurrentSchoolClassId } from '@@/lib/academic'
+import { getStudentSubjectSummaries } from '@@/lib/studentAcademicSummary'
 
 export const metadata: Metadata = {
   title: 'Meu Painel',

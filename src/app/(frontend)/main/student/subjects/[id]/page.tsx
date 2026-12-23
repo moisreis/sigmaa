@@ -3,104 +3,84 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
+import Box from '@@/components/sections/box'
 import { requireStudent } from '@/lib/auth'
-import type { Subject, TeachingAssignment, User } from '@@/payload-types'
-import { resolveCurrentSchoolClassId } from '@@/lib/academic'
+import { getStudentSubjectSummaries } from '@@/lib/studentAcademicSummary'
 
 type PageProps = {
   params: Promise<{ id: string }>
 }
 
-type AssignmentDoc = Omit<TeachingAssignment, 'subject' | 'teacher'> & {
-  subject: string | Subject
-  teacher: string | User
+function formatDate(value?: string | null) {
+  if (!value) return '—'
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return '—'
+  return d.toLocaleDateString('pt-BR')
 }
 
-function relId(value: unknown): string | null {
-  if (!value) return null
-  if (typeof value === 'string') return value
-  if (typeof value === 'object' && value !== null && 'id' in value) {
-    const id = (value as { id?: unknown }).id
-    return id ? String(id) : null
-  }
-  return null
+function formatNum(value: number | null, suffix = '') {
+  if (value === null) return '—'
+  return `${value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}${suffix}`
 }
 
 export default async function SubjectDetailPage({ params }: PageProps) {
   const { id } = await params
   const user = await requireStudent()
   const payload = await getPayload({ config: configPromise })
-
-  const student = (await payload.findByID({
-    collection: 'users',
-    id: String(user.id),
-    depth: 0,
-    overrideAccess: true,
-  })) as User
-
-  const subject = (await payload
-    .findByID({
-      collection: 'subjects',
-      id,
-      depth: 0,
-      overrideAccess: true,
-    })
-    .catch(() => null)) as Subject | null
-
+  const { subjects } = await getStudentSubjectSummaries(payload, String(user.id))
+  const subject = subjects.find((s) => s.subjectId === id)
   if (!subject) notFound()
 
-  const schoolClassId = await resolveCurrentSchoolClassId({
-    payload,
-    studentId: String(student.id),
-    fallbackSchoolClass: student.schoolClass,
-  })
-  const assignment = schoolClassId
-    ? (((
-        await payload.find({
-          collection: 'teaching-assignments',
-          where: {
-            and: [{ schoolClass: { equals: schoolClassId } }, { subject: { equals: id } }],
-          },
-          depth: 1,
-          limit: 1,
-          pagination: false,
-          overrideAccess: true,
-        })
-      ).docs?.[0] || null) as AssignmentDoc | null)
-    : null
-
-  const teacherName =
-    assignment && typeof assignment.teacher === 'object' ? assignment.teacher.name : 'Professor não definido'
-
   return (
-    <>
-      <Container.Flex
-        variant="row"
-        style={{
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: 'var(--s-spacing-4)',
-        }}
-      >
+    <Container.Flex
+      variant="col"
+      style={{
+        gap: 'var(--s-spacing-6)',
+        padding: 'var(--s-spacing-2) var(--s-spacing-6)',
+      }}
+    >
+      <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-2)' }}>
+        <Heading as="h1" size="h3" font="display" weight="medium" label={subject.subjectName} />
         <Heading
-          as="h1"
-          size="h3"
-          font="display"
-          weight="medium"
-          label={subject.name}
-          style={{
-            marginBottom: 'var(--s-spacing-4)',
-            paddingLeft: 'var(--s-spacing-2)',
-          }}
+          as="p"
+          size="body"
+          tone="muted"
+          font="body"
+          weight="regular"
+          label={`Professor(a): ${subject.teacherName}`}
         />
       </Container.Flex>
-      <Container.Flex
-        variant="col"
-        style={{ gap: 'var(--s-spacing-2)', paddingLeft: 'var(--s-spacing-4)' }}
-      >
-        <p style={{ color: 'var(--s-color-text-muted)' }}>Professor</p>
-        <p>{teacherName}</p>
+
+      <Container.Flex variant="row" style={{ gap: 'var(--s-spacing-4)', flexWrap: 'wrap' }}>
+        <Box padding={16} style={{ minWidth: 220 }}>
+          <Heading as="p" size="body" tone="muted" font="body" weight="regular" label="Média na disciplina" />
+          <p style={{ fontSize: '1.5rem', fontWeight: 600 }}>{formatNum(subject.average)}</p>
+        </Box>
+        <Box padding={16} style={{ minWidth: 220 }}>
+          <Heading as="p" size="body" tone="muted" font="body" weight="regular" label="Frequência na disciplina" />
+          <p style={{ fontSize: '1.5rem', fontWeight: 600 }}>{formatNum(subject.attendancePercentage, '%')}</p>
+          <p style={{ color: 'var(--s-color-text-muted)' }}>{subject.absences} falta(s) em {subject.lessons} aula(s)</p>
+        </Box>
       </Container.Flex>
-    </>
+
+      <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-3)' }}>
+        <Heading as="h2" size="h4" font="display" weight="medium" label="Notas" />
+        {subject.grades.length === 0 ? (
+          <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhuma nota lançada.</p>
+        ) : (
+          <div style={{ display: 'grid', gap: 8 }}>
+            {subject.grades.map((g) => (
+              <Box key={g.id} padding={12} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                <div>
+                  <strong>{g.title}</strong>
+                  <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>{formatDate(g.appliedOn)}</div>
+                </div>
+                <div style={{ fontWeight: 600 }}>{g.score.toLocaleString('pt-BR')} / {g.maxScore.toLocaleString('pt-BR')}</div>
+              </Box>
+            ))}
+          </div>
+        )}
+      </Container.Flex>
+    </Container.Flex>
   )
 }
