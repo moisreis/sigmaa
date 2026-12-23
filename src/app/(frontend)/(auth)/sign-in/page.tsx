@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 export default async function SignInPage() {
   const user = await getCurrentUser()
   if (user?.role === 'student') redirect('/main/student')
+  if (user?.role === 'guardian') redirect('/main/guardian')
 
   return (
     <>
@@ -53,7 +54,7 @@ export default async function SignInPage() {
               tone="muted"
               font="body"
               weight="light"
-              label="Acesse sua conta e acompanhe sua vida acadêmica em um só lugar."
+              label="Acesse com seu e-mail e senha para acompanhar a vida acadêmica em um só lugar."
             />
           </Container.Flex>
           <Separator />

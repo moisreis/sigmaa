@@ -8,7 +8,7 @@ import Form from '@@/components/modules/form'
 import Input from '@@/components/modules/input'
 import PasswordInput from '@@/components/modules/password-input'
 import Container from '@@/components/sections/container'
-import { loginStudentAction, type SignInState } from '@/lib/auth'
+import { loginPortalAction, type SignInState } from '@/lib/auth'
 
 const initialState: SignInState = {}
 
@@ -26,7 +26,7 @@ function SubmitButton() {
 }
 
 export default function SignInForm() {
-  const [state, action] = useActionState(loginStudentAction, initialState)
+  const [state, action] = useActionState(loginPortalAction, initialState)
 
   return (
     <Form action={action}>
@@ -37,14 +37,14 @@ export default function SignInForm() {
           </p>
         )}
         <Input
-          label="Número de matrícula"
-          name="registrationNumber"
-          type="text"
-          placeholder="Digite seu número de matrícula"
-          autoComplete="username"
-          defaultValue={state.values?.registrationNumber}
-          status={state.errors?.registrationNumber ? 'invalid' : undefined}
-          message={state.errors?.registrationNumber}
+          label="E-mail"
+          name="email"
+          type="email"
+          placeholder="Digite seu e-mail"
+          autoComplete="email"
+          defaultValue={state.values?.email}
+          status={state.errors?.email ? 'invalid' : undefined}
+          message={state.errors?.email}
           required
         />
         <PasswordInput

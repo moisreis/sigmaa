@@ -33,7 +33,7 @@ export default async function HeaderBar() {
   const name = user?.name || 'Usuário'
   const avatar = user?.avatar && typeof user.avatar === 'object' ? (user.avatar as Media) : null
   const avatarUrl = avatar?.url || null
-  const profileHref = user?.role === 'student' ? `/main/student/${user.id}` : '/sign-in'
+  const profileHref = user?.role === 'student' ? `/main/student/${user.id}` : user?.role === 'guardian' ? '/main/guardian' : '/sign-in'
 
   return (
     <>

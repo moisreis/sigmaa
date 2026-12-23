@@ -254,6 +254,10 @@ export interface User {
    */
   registrationNumber?: string | null;
   /**
+   * Desative para bloquear o acesso sem excluir a conta.
+   */
+  active?: boolean | null;
+  /**
    * Imagem usada no perfil e no painel.
    */
   avatar?: (string | null) | Media;
@@ -539,7 +543,7 @@ export interface Institution {
    */
   acronym: string;
   /**
-   * Logotipo da instituição.
+   * Logotipo da instituição (usado em documentos e relatórios).
    */
   logo?: (string | null) | Media;
   /**
@@ -562,13 +566,33 @@ export interface Institution {
    */
   email?: string | null;
   /**
-   * Média mínima para aprovação (usada nos alertas).
+   * Cor principal para cabeçalhos e destaques de documentos.
    */
-  minAverage?: number | null;
+  primaryColor?: string | null;
   /**
-   * Percentual máximo de faltas permitido (usado nos alertas).
+   * Cor secundária para detalhes de documentos.
    */
-  maxAbsence?: number | null;
+  secondaryColor?: string | null;
+  /**
+   * Texto complementar exibido no cabeçalho dos documentos (opcional).
+   */
+  documentHeader?: string | null;
+  /**
+   * Texto exibido no rodapé dos documentos (opcional).
+   */
+  documentFooter?: string | null;
+  /**
+   * Define como a média do aluno é calculada nas avaliações do período/disciplina.
+   */
+  averageCalculationRule: 'weighted_by_assessment_weight' | 'simple_arithmetic';
+  /**
+   * Média mínima para aprovação (usada em cálculos e alertas).
+   */
+  minAverage: number;
+  /**
+   * Percentual máximo de faltas permitido (usado em alertas).
+   */
+  maxAbsence: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -795,6 +819,11 @@ export interface InstitutionsSelect<T extends boolean = true> {
   number?: T;
   phone?: T;
   email?: T;
+  primaryColor?: T;
+  secondaryColor?: T;
+  documentHeader?: T;
+  documentFooter?: T;
+  averageCalculationRule?: T;
   minAverage?: T;
   maxAbsence?: T;
   updatedAt?: T;
@@ -864,6 +893,7 @@ export interface RiskAlertsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   registrationNumber?: T;
+  active?: T;
   avatar?: T;
   cpf?: T;
   role?: T;

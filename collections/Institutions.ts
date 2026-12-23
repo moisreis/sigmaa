@@ -1,10 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from './Users'
+import { isAdmin } from '../lib/access'
 
 export const Institutions: CollectionConfig = {
   slug: 'institutions',
   labels: { singular: 'Instituição', plural: 'Instituições' },
-  access: { create: isAdmin, update: isAdmin, delete: isAdmin },
+  access: { read: ({ req: { user } }) => Boolean(user), create: isAdmin, update: isAdmin, delete: isAdmin },
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'acronym', 'cnpj'] },
   fields: [
     {
@@ -30,7 +30,7 @@ export const Institutions: CollectionConfig = {
           label: 'Logotipo',
           type: 'upload',
           relationTo: 'media',
-          admin: { description: 'Logotipo da instituição.' },
+          admin: { description: 'Logotipo da instituição (usado em documentos e relatórios).' },
         },
         {
           name: 'cnpj',
@@ -92,22 +92,90 @@ export const Institutions: CollectionConfig = {
       ],
     },
     {
-      name: 'minAverage',
-      label: 'Média mínima',
-      type: 'number',
-      defaultValue: 6,
-      min: 0,
-      max: 10,
-      admin: { placeholder: 'Ex.: 6', description: 'Média mínima para aprovação (usada nos alertas).' },
+      type: 'collapsible',
+      label: 'Identidade visual de documentos',
+      admin: { description: 'Configurações usadas em PDFs e documentos oficiais.' },
+      fields: [
+        {
+          name: 'primaryColor',
+          label: 'Cor principal',
+          type: 'text',
+          defaultValue: '#4B2E83',
+          admin: { placeholder: '#4B2E83', description: 'Cor principal para cabeçalhos e destaques de documentos.' },
+        },
+        {
+          name: 'secondaryColor',
+          label: 'Cor secundária',
+          type: 'text',
+          defaultValue: '#C7D92D',
+          admin: { placeholder: '#C7D92D', description: 'Cor secundária para detalhes de documentos.' },
+        },
+        {
+          name: 'documentHeader',
+          label: 'Texto do cabeçalho',
+          type: 'textarea',
+          admin: {
+            placeholder: 'Ex.: Secretaria Acadêmica',
+            description: 'Texto complementar exibido no cabeçalho dos documentos (opcional).',
+          },
+        },
+        {
+          name: 'documentFooter',
+          label: 'Texto do rodapé',
+          type: 'textarea',
+          admin: {
+            placeholder: 'Ex.: Documento emitido pelo SIGMAA',
+            description: 'Texto exibido no rodapé dos documentos (opcional).',
+          },
+        },
+      ],
     },
     {
-      name: 'maxAbsence',
-      label: 'Faltas máximas (%)',
-      type: 'number',
-      defaultValue: 25,
-      min: 0,
-      max: 100,
-      admin: { placeholder: 'Ex.: 25', description: 'Percentual máximo de faltas permitido (usado nos alertas).' },
+      type: 'collapsible',
+      label: 'Regras acadêmicas',
+      fields: [
+        {
+          name: 'averageCalculationRule',
+          label: 'Regra de cálculo da média',
+          type: 'select',
+          required: true,
+          defaultValue: 'weighted_by_assessment_weight',
+          options: [
+            {
+              label: 'Média ponderada por peso da avaliação',
+              value: 'weighted_by_assessment_weight',
+            },
+            {
+              label: 'Média aritmética simples',
+              value: 'simple_arithmetic',
+            },
+          ],
+          admin: {
+            description:
+              'Define como a média do aluno é calculada nas avaliações do período/disciplina.',
+          },
+        },
+        {
+          name: 'minAverage',
+          label: 'Média mínima para aprovação',
+          type: 'number',
+          required: true,
+          defaultValue: 6,
+          min: 0,
+          max: 10,
+          admin: { placeholder: 'Ex.: 6', description: 'Média mínima para aprovação (usada em cálculos e alertas).' },
+        },
+        {
+          name: 'maxAbsence',
+          label: 'Faltas máximas (%)',
+          type: 'number',
+          required: true,
+          defaultValue: 25,
+          min: 0,
+          max: 100,
+          admin: { placeholder: 'Ex.: 25', description: 'Percentual máximo de faltas permitido (usado em alertas).' },
+        },
+      ],
     },
   ],
 }

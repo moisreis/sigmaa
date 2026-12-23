@@ -1,41 +1,62 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { registrationNumberField } from '../lib/generateRegistrationNumbers'
-
-type AuthUser = {
-  id: string | number
-  role?: string
-}
-
-const getRole = (user: unknown): string | undefined => {
-  if (user && typeof user === 'object' && 'role' in user) {
-    const role = (user as { role?: unknown }).role
-    return typeof role === 'string' ? role : undefined
-  }
-  return undefined
-}
-
-export const isAdmin: Access = ({ req: { user } }) => getRole(user) === 'administrator'
+import { getUser, isAdmin } from '../lib/access'
 
 const requiredForStudent =
   (message: string) =>
   (value: unknown, { siblingData }: { siblingData?: { role?: string } }) =>
     siblingData?.role === 'student' && !value ? message : true
 
+export { isAdmin } from '../lib/access'
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Usuário', plural: 'Usuários' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'role', 'registrationNumber'] },
-  auth: true,
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'email', 'role', 'active', 'registrationNumber'] },
+  auth: {
+    lockTime: 10 * 60 * 1000,
+    maxLoginAttempts: 5,
+  },
   access: {
-    admin: ({ req: { user } }) => getRole(user) === 'administrator',
+    admin: ({ req: { user } }) => {
+      const u = getUser(user)
+      if (!u || u.active === false) return false
+      return u.role === 'administrator' || u.role === 'teacher'
+    },
     create: isAdmin,
     read: ({ req: { user } }) => {
-      if (!user) return false
-      if (getRole(user) === 'administrator') return true
-      return { id: { equals: (user as AuthUser).id } }
+      const u = getUser(user)
+      if (!u) return false
+      if (u.role === 'administrator' || u.role === 'teacher') return true
+      if (u.role === 'guardian') {
+        const where: Where = {
+          or: [
+            { id: { equals: u.id } },
+            { and: [{ role: { equals: 'student' } }, { guardians: { equals: u.id } }] },
+          ],
+        }
+        return where
+      }
+      const where: Where = { id: { equals: u.id } }
+      return where
     },
-    update: isAdmin,
+    update: ({ req: { user } }) => {
+      const u = getUser(user)
+      if (!u) return false
+      if (u.role === 'administrator') return true
+      // Student/guardian profile updates are handled by controlled server actions.
+      return false
+    },
     delete: isAdmin,
+  },
+  hooks: {
+    beforeLogin: [
+      async ({ user }) => {
+        if ((user as { active?: boolean | null })?.active === false) {
+          throw new Error('Sua conta está desativada. Procure a coordenação.')
+        }
+      },
+    ],
   },
   fields: [
     {
@@ -46,6 +67,17 @@ export const Users: CollectionConfig = {
       admin: { placeholder: 'Nome completo', description: 'Nome completo do usuário.' },
     },
     registrationNumberField('users'),
+    {
+      name: 'active',
+      label: 'Conta ativa',
+      type: 'checkbox',
+      defaultValue: true,
+      index: true,
+      admin: {
+        description: 'Desative para bloquear o acesso sem excluir a conta.',
+        position: 'sidebar',
+      },
+    },
     {
       name: 'avatar',
       label: 'Foto de perfil',

@@ -1,13 +1,20 @@
 import type { ReactNode } from 'react'
+import { redirect } from 'next/navigation'
 import Container from '@@/components/sections/container'
 import HeaderBar from '@@/components/groups/headerbar'
 import Sidebar from '@@/components/groups/sidebar'
+import { getCurrentUser } from '@/lib/auth'
 
-export default function MainLayout({
+export default async function MainLayout({
   children,
 }: Readonly<{
   children: ReactNode
 }>) {
+  const user = await getCurrentUser()
+  if (!user || (user.role !== 'student' && user.role !== 'guardian') || user.active === false) {
+    redirect('/sign-in')
+  }
+
   return (
     <Container.Flex
       variant="col"

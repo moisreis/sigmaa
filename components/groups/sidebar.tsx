@@ -12,6 +12,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import Button from '../modules/button'
 import s from './sidebar.module.scss'
+import { getCurrentUser } from '@/lib/auth'
 
 function SidebarRoot({ children }: { children: ReactNode }) {
   return <aside className={s.sidebar}>{children}</aside>
@@ -44,7 +45,32 @@ const Sidebar = Object.assign(SidebarRoot, {
   Button: SidebarButton,
 })
 
-export default function StudentSidebar() {
+export default async function AppSidebar() {
+  const user = await getCurrentUser()
+  const isGuardian = user?.role === 'guardian'
+
+  if (isGuardian) {
+    return (
+      <Sidebar>
+        <Sidebar.Group>
+          <Sidebar.GroupTitle>Visão Geral</Sidebar.GroupTitle>
+          <Sidebar.GroupButtons>
+            <Sidebar.Button
+              variant="accent"
+              label="Início"
+              icon={<Button.Icon icon={Home01Icon} />}
+            />
+            <Sidebar.Button label="Avisos" icon={<Button.Icon icon={SchoolBell01FreeIcons} />} />
+            <Sidebar.Button
+              label="Documentos"
+              icon={<Button.Icon icon={SchoolReportCardFreeIcons} />}
+            />
+          </Sidebar.GroupButtons>
+        </Sidebar.Group>
+      </Sidebar>
+    )
+  }
+
   return (
     <Sidebar>
       <Sidebar.Group>

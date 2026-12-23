@@ -5,13 +5,18 @@ export type AppRole = 'administrator' | 'teacher' | 'student' | 'guardian'
 export type AppUser = {
   id: number | string
   role?: AppRole | string | null
+  active?: boolean | null
 }
 
 export function getUser(user: unknown): AppUser | null {
   if (!user || typeof user !== 'object') return null
   const u = user as Record<string, unknown>
   if (u.id === undefined || u.id === null) return null
-  return { id: u.id as number | string, role: (u.role as string | undefined) ?? undefined }
+  return {
+    id: u.id as number | string,
+    role: (u.role as string | undefined) ?? undefined,
+    active: typeof u.active === 'boolean' ? u.active : undefined,
+  }
 }
 
 export function getRole(user: unknown): AppRole | undefined {
