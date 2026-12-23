@@ -8,12 +8,12 @@ import type { User } from '@@/payload-types'
 
 export type SignInState = {
   errors?: {
-    email?: string
+    registrationNumber?: string
     password?: string
     form?: string
   }
   values?: {
-    email?: string
+    registrationNumber?: string
   }
 }
 
@@ -70,52 +70,51 @@ export async function loginPortalAction(
   _prevState: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
-  const email = getString(formData, 'email').toLowerCase()
+  const registrationNumber = getString(formData, 'registrationNumber').toUpperCase()
   const password = typeof formData.get('password') === 'string' ? String(formData.get('password')) : ''
 
   const errors: SignInState['errors'] = {}
-  if (!email) errors.email = 'Informe seu e-mail.'
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Informe um e-mail válido.'
+  if (!registrationNumber) errors.registrationNumber = 'Informe sua matrícula.'
   if (!password) errors.password = 'Informe sua senha.'
-  if (errors.email || errors.password) {
-    return { errors, values: { email } }
+  if (errors.registrationNumber || errors.password) {
+    return { errors, values: { registrationNumber } }
   }
 
   const payload = await getPayload({ config: configPromise })
 
   const found = await payload.find({
     collection: 'users',
-    where: { email: { equals: email } },
+    where: { registrationNumber: { equals: registrationNumber } },
     limit: 1,
     depth: 0,
     overrideAccess: true,
   })
 
   const account = found.docs[0] as User | undefined
-  if (!account || (account.role !== 'student' && account.role !== 'guardian')) {
+  if (!account || (account.role !== 'student' && account.role !== 'guardian') || !account.email) {
     return {
-      errors: { form: 'E-mail ou senha inválidos.' },
-      values: { email },
+      errors: { form: 'Matrícula ou senha inválidos.' },
+      values: { registrationNumber },
     }
   }
   if (account.active === false) {
     return {
       errors: { form: 'Sua conta está desativada. Procure a coordenação.' },
-      values: { email },
+      values: { registrationNumber },
     }
   }
 
   try {
     const result = await payload.login({
       collection: 'users',
-      data: { email, password },
+      data: { email: account.email, password },
       depth: 0,
     })
 
     if (!result.token) {
       return {
         errors: { form: 'Não foi possível iniciar a sessão. Tente novamente.' },
-        values: { email },
+        values: { registrationNumber },
       }
     }
 
@@ -137,11 +136,11 @@ export async function loginPortalAction(
   } catch (e) {
     const message = e instanceof Error ? e.message : ''
     if (message.toLowerCase().includes('desativada')) {
-      return { errors: { form: 'Sua conta está desativada. Procure a coordenação.' }, values: { email } }
+      return { errors: { form: 'Sua conta está desativada. Procure a coordenação.' }, values: { registrationNumber } }
     }
     return {
-      errors: { form: 'E-mail ou senha inválidos.' },
-      values: { email },
+      errors: { form: 'Matrícula ou senha inválidos.' },
+      values: { registrationNumber },
     }
   }
 

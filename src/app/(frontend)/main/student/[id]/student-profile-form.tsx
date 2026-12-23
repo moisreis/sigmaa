@@ -38,9 +38,9 @@ function SaveButton() {
   return (
     <Button
       type="submit"
-      label={pending ? 'Salvando...' : 'Salvar alterações'}
+      label="Salvar alterações"
       variant="primary"
-      disabled={pending}
+      loading={pending}
       icon={<Button.Icon icon={FloppyDiskIcon} />}
     />
   )

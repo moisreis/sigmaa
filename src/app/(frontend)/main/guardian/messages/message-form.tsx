@@ -10,7 +10,7 @@ import { sendGuardianMessageAction, type MessageState } from '@/lib/messages'
 
 function Submit() {
   const { pending } = useFormStatus()
-  return <Button type="submit" label={pending ? 'Enviando...' : 'Enviar mensagem'} variant="primary" disabled={pending} />
+  return <Button type="submit" label="Enviar mensagem" variant="primary" loading={pending} />
 }
 
 export default function MessageForm({ teachers }: { teachers: { id: string; name: string }[] }) {

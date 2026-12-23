@@ -17,9 +17,9 @@ function SubmitButton() {
   return (
     <Button
       type="submit"
-      label={pending ? 'Entrando...' : 'Entrar'}
+      label="Entrar"
       variant="primary"
-      disabled={pending}
+      loading={pending}
       icon={<Button.Icon icon={ArrowRight02Icon} />}
     />
   )
@@ -32,19 +32,22 @@ export default function SignInForm() {
     <Form action={action}>
       <Container.Flex variant="col" gap={4}>
         {state.errors?.form && (
-          <p role="alert" style={{ color: 'var(--s-color-danger-700)', fontSize: 'var(--s-font-size-2)' }}>
+          <p
+            role="alert"
+            style={{ color: 'var(--s-color-danger-700)', fontSize: 'var(--s-font-size-2)' }}
+          >
             {state.errors.form}
           </p>
         )}
         <Input
-          label="E-mail"
-          name="email"
-          type="email"
-          placeholder="Digite seu e-mail"
-          autoComplete="email"
-          defaultValue={state.values?.email}
-          status={state.errors?.email ? 'invalid' : undefined}
-          message={state.errors?.email}
+          label="Matrícula"
+          name="registrationNumber"
+          type="text"
+          placeholder="Digite sua matrícula"
+          autoComplete="username"
+          defaultValue={state.values?.registrationNumber}
+          status={state.errors?.registrationNumber ? 'invalid' : undefined}
+          message={state.errors?.registrationNumber}
           required
         />
         <PasswordInput

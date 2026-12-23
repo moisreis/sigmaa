@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react'
+import { LoaderCircleIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { cva } from 'class-variance-authority'
 import s from './button.module.scss'
@@ -44,6 +45,7 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
   label?: string
   icon?: ReactNode
   iconFirst?: boolean
+  loading?: boolean
   variant?: 'accent' | 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger'
   size?: 'compact' | 'normal' | 'large' | 'icon_compact' | 'icon_normal' | 'icon_large'
 }
@@ -52,20 +54,36 @@ export default function Button({
   label,
   icon,
   iconFirst = false,
+  loading = false,
   variant,
   size,
   type = 'button',
   className,
+  disabled,
   ...rest
 }: ButtonProps) {
   const iconNode = icon && <div>{icon}</div>
   const labelNode = label && <div>{label}</div>
 
   return (
-    <button type={type} className={variants({ variant, size, className })} {...rest}>
-      {iconFirst && iconNode}
-      {labelNode}
-      {!iconFirst && iconNode}
+    <button
+      type={type}
+      className={variants({ variant, size, className })}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {loading ? (
+        <div className={s.button__spinner} aria-hidden="true">
+          <HugeiconsIcon icon={LoaderCircleIcon} size={18} color="currentColor" strokeWidth={2} />
+        </div>
+      ) : (
+        <>
+          {iconFirst && iconNode}
+          {labelNode}
+          {!iconFirst && iconNode}
+        </>
+      )}
     </button>
   )
 }

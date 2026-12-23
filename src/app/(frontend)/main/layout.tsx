@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import Container from '@@/components/sections/container'
 import HeaderBar from '@@/components/groups/headerbar'
-import Sidebar from '@@/components/groups/sidebar'
+import AppSidebar from '@@/components/groups/sidebar'
 import { getCurrentUser } from '@/lib/auth'
 
 export default async function MainLayout({
@@ -38,7 +38,7 @@ export default async function MainLayout({
           width: '100vw',
         }}
       >
-        <Sidebar />
+        <AppSidebar />
         <Container.Flex
           variant="col"
           style={{
