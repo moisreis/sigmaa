@@ -1,6 +1,7 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
 import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
+import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
 
 const teacherPath = 'assessment.teachingAssignment.teacher'
 
@@ -91,6 +92,15 @@ export const Grades: CollectionConfig = {
         const assignmentId = relId(assessment.teachingAssignment)
         if (!assignmentId) {
           throw new APIError('Avaliação sem atribuição válida.', 400)
+        }
+
+        if (assessment.appliedOn) {
+          await assertPeriodOpenForDate({
+            payload: req.payload,
+            date: `${toDateOnly(assessment.appliedOn)}T12:00:00.000Z`,
+            req,
+            message: 'O período letivo está encerrado. Não é possível lançar ou alterar notas neste período.',
+          })
         }
 
         const [assignment, student] = await Promise.all([

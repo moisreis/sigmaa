@@ -1,17 +1,26 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type Where } from 'payload'
 import { registrationNumberField } from '../lib/generateRegistrationNumbers'
-import { isAdmin } from './Users'
+import { getUser, isAdmin, relId } from '../lib/access'
+import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
 
 export const Assessments: CollectionConfig = {
   slug: 'assessments',
   labels: { singular: 'Avaliação', plural: 'Avaliações' },
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'teachingAssignment', 'appliedOn'] },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => user?.role === 'administrator' || user?.role === 'teacher',
+    read: ({ req: { user } }) => Boolean(getUser(user)),
+    create: ({ req: { user } }) => {
+      const role = getUser(user)?.role
+      return role === 'administrator' || role === 'teacher'
+    },
     update: ({ req: { user } }) => {
-      if (user?.role === 'administrator') return true
-      if (user?.role === 'teacher') return { 'teachingAssignment.teacher': { equals: user.id } }
+      const u = getUser(user)
+      if (!u) return false
+      if (u.role === 'administrator') return true
+      if (u.role === 'teacher') {
+        const where: Where = { 'teachingAssignment.teacher': { equals: u.id } }
+        return where
+      }
       return false
     },
     delete: isAdmin,
@@ -61,15 +70,33 @@ export const Assessments: CollectionConfig = {
   hooks: {
     beforeChange: [
       async ({ data, originalDoc, req }) => {
-        if (req.user?.role === 'teacher') {
-          const { teachingAssignment } = { ...originalDoc, ...data }
+        const record = { ...originalDoc, ...data }
+
+        if (record.appliedOn) {
+          const normalized = `${toDateOnly(record.appliedOn)}T12:00:00.000Z`
+          await assertPeriodOpenForDate({
+            payload: req.payload,
+            date: normalized,
+            req,
+            message: 'O período letivo está encerrado. Não é possível criar ou alterar avaliações neste período.',
+          })
+          data.appliedOn = normalized
+        }
+
+        const reqUser = getUser(req.user)
+        if (reqUser?.role === 'teacher') {
+          const teachingAssignmentId = relId(record.teachingAssignment)
+          if (!teachingAssignmentId) throw new APIError('Atribuição inválida.', 400)
           const assignment = await req.payload.findByID({
             collection: 'teaching-assignments',
-            id: teachingAssignment,
+            id: teachingAssignmentId,
             depth: 0,
             req,
+            overrideAccess: true,
           })
-          if (assignment.teacher !== req.user.id) throw new APIError('Essa turma não é sua.', 403)
+          if (relId(assignment.teacher) !== String(reqUser.id)) {
+            throw new APIError('Essa turma não é sua.', 403)
+          }
         }
         return data
       },

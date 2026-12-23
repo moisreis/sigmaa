@@ -153,10 +153,10 @@ export const Users: CollectionConfig = {
         },
         {
           name: 'schoolClass',
-          label: 'Turma',
+          label: 'Turma atual',
           type: 'relationship',
           relationTo: 'school-classes',
-          admin: { description: 'Turma atual do aluno.' },
+          admin: { description: 'Turma atual do aluno (sincronizada pela matrícula ativa; histórico em Matrículas).' },
         },
       ],
     },

@@ -7,7 +7,9 @@ import sharp from 'sharp'
 import { pt } from '@payloadcms/translations/languages/pt'
 
 import { Attendance } from './collections/Attendance'
+import { AcademicPeriods } from './collections/AcademicPeriods'
 import { Assessments } from './collections/Assessments'
+import { Enrollments } from './collections/Enrollments'
 import { Exams } from './collections/Exams'
 import { Grades } from './collections/Grades'
 import { Institutions } from './collections/Institutions'
@@ -46,8 +48,10 @@ export default buildConfig({
     },
   },
   collections: [
+    AcademicPeriods,
     Attendance,
     Assessments,
+    Enrollments,
     Exams,
     Grades,
     Institutions,

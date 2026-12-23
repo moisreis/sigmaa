@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { Media, SchoolClass, User } from '@@/payload-types'
+import { resolveCurrentSchoolClassId } from '@@/lib/academic'
 import StudentProfileForm from './student-profile-form'
 
 type PageProps = { params: Promise<{ id: string }> }
@@ -64,8 +65,23 @@ export default async function MainStudentIdPage({ params }: PageProps) {
         .filter(Boolean)
         .join(', ')
     : ''
-  const schoolClass =
+  let schoolClass =
     user.schoolClass && typeof user.schoolClass === 'object' ? (user.schoolClass as SchoolClass) : null
+  if (!schoolClass) {
+    const classId = await resolveCurrentSchoolClassId({
+      payload,
+      studentId: String(user.id),
+      fallbackSchoolClass: user.schoolClass,
+    })
+    if (classId) {
+      schoolClass = (await payload.findByID({
+        collection: 'school-classes',
+        id: classId,
+        depth: 0,
+        overrideAccess: true,
+      }).catch(() => null)) as SchoolClass | null
+    }
+  }
   const className = schoolClass?.name || ''
   const gradeLevel = formatGradeLevel(schoolClass?.gradeLevel)
 

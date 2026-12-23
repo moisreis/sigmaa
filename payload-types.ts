@@ -67,8 +67,10 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'academic-periods': AcademicPeriod;
     attendance: Attendance;
     assessments: Assessment;
+    enrollments: Enrollment;
     exams: Exam;
     grades: Grade;
     institutions: Institution;
@@ -86,8 +88,10 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'academic-periods': AcademicPeriodsSelect<false> | AcademicPeriodsSelect<true>;
     attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     assessments: AssessmentsSelect<false> | AssessmentsSelect<true>;
+    enrollments: EnrollmentsSelect<false> | EnrollmentsSelect<true>;
     exams: ExamsSelect<false> | ExamsSelect<true>;
     grades: GradesSelect<false> | GradesSelect<true>;
     institutions: InstitutionsSelect<false> | InstitutionsSelect<true>;
@@ -136,6 +140,35 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academic-periods".
+ */
+export interface AcademicPeriod {
+  id: string;
+  /**
+   * Nome do período letivo.
+   */
+  name: string;
+  /**
+   * Ano letivo ao qual o período pertence.
+   */
+  year: number;
+  /**
+   * Data de início do período letivo.
+   */
+  startDate: string;
+  /**
+   * Data de término do período letivo.
+   */
+  endDate: string;
+  /**
+   * Períodos encerrados bloqueiam novos lançamentos.
+   */
+  status: 'open' | 'closed';
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -373,6 +406,45 @@ export interface Assessment {
    * Data em que a avaliação foi ou será aplicada.
    */
   appliedOn?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Histórico de matrículas do aluno por turma/ano letivo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enrollments".
+ */
+export interface Enrollment {
+  id: string;
+  /**
+   * Aluno matriculado.
+   */
+  student: string | User;
+  /**
+   * Turma da matrícula.
+   */
+  schoolClass: string | SchoolClass;
+  /**
+   * Ano letivo da matrícula.
+   */
+  academicYear: number;
+  /**
+   * Situação da matrícula.
+   */
+  status: 'enrolled' | 'transferred' | 'completed' | 'cancelled';
+  /**
+   * Data de início da matrícula.
+   */
+  startDate?: string | null;
+  /**
+   * Data de encerramento/transferência/cancelamento.
+   */
+  endDate?: string | null;
+  /**
+   * Informações adicionais (opcional).
+   */
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -658,12 +730,20 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'academic-periods';
+        value: string | AcademicPeriod;
+      } | null)
+    | ({
         relationTo: 'attendance';
         value: string | Attendance;
       } | null)
     | ({
         relationTo: 'assessments';
         value: string | Assessment;
+      } | null)
+    | ({
+        relationTo: 'enrollments';
+        value: string | Enrollment;
       } | null)
     | ({
         relationTo: 'exams';
@@ -749,6 +829,19 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academic-periods_select".
+ */
+export interface AcademicPeriodsSelect<T extends boolean = true> {
+  name?: T;
+  year?: T;
+  startDate?: T;
+  endDate?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "attendance_select".
  */
 export interface AttendanceSelect<T extends boolean = true> {
@@ -770,6 +863,21 @@ export interface AssessmentsSelect<T extends boolean = true> {
   weight?: T;
   maxScore?: T;
   appliedOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enrollments_select".
+ */
+export interface EnrollmentsSelect<T extends boolean = true> {
+  student?: T;
+  schoolClass?: T;
+  academicYear?: T;
+  status?: T;
+  startDate?: T;
+  endDate?: T;
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
 }

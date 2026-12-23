@@ -1,6 +1,7 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
 import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
+import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
 
 const read: Access = ({ req: { user } }) => {
   const u = getUser(user)
@@ -87,6 +88,14 @@ export const Attendance: CollectionConfig = {
           throw new APIError('Dados de frequência inválidos.', 400)
         }
 
+        const normalizedDate = `${toDateOnly(record.date)}T12:00:00.000Z`
+        await assertPeriodOpenForDate({
+          payload: req.payload,
+          date: normalizedDate,
+          req,
+          message: 'O período letivo está encerrado. Não é possível lançar ou alterar frequência.',
+        })
+
         const [assignment, student] = await Promise.all([
           req.payload.findByID({
             collection: 'teaching-assignments',
@@ -113,7 +122,7 @@ export const Attendance: CollectionConfig = {
         }
 
         // Mesmo dia, mesmo valor, independente do horário enviado.
-        return { ...data, date: `${String(record.date).slice(0, 10)}T12:00:00.000Z` }
+        return { ...data, date: normalizedDate }
       },
     ],
     afterChange: [

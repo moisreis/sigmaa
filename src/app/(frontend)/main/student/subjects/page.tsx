@@ -11,11 +11,11 @@ import { requireStudent } from '@/lib/auth'
 import type {
   Assessment,
   Grade,
-  SchoolClass,
   Subject,
   TeachingAssignment,
   User,
 } from '@@/payload-types'
+import { resolveCurrentSchoolClassId } from '@@/lib/academic'
 
 type AssignmentDoc = Omit<TeachingAssignment, 'subject' | 'teacher'> & {
   subject: string | Subject
@@ -56,7 +56,11 @@ export default async function SubjectsPage() {
     overrideAccess: true,
   })) as User
 
-  const schoolClassId = relId(student.schoolClass)
+  const schoolClassId = await resolveCurrentSchoolClassId({
+    payload,
+    studentId: String(student.id),
+    fallbackSchoolClass: student.schoolClass,
+  })
 
   const assignments = schoolClassId
     ? (((
@@ -178,17 +182,23 @@ export default async function SubjectsPage() {
           </p>
         ) : (
           uniqueCards.map((card) => (
-            <StatCard
-              label={card.teacherName}
-              value={card.subjectName}
-              tone="accent"
-              icon={<Button.Icon icon={ArrowUpRight} />}
-              chart={
-                card.chartData.length > 0 ? (
-                  <ChartBar data={card.chartData} showTooltip />
-                ) : undefined
-              }
-            />
+            <Link
+              key={card.id}
+              href={`/main/student/subjects/${card.id}`}
+              style={{ textDecoration: 'none', color: 'inherit', width: 'min(100%, 360px)' }}
+            >
+              <StatCard
+                label={card.teacherName}
+                value={card.subjectName}
+                tone="accent"
+                icon={<Button.Icon icon={ArrowUpRight} />}
+                chart={
+                  card.chartData.length > 0 ? (
+                    <ChartBar data={card.chartData} showTooltip />
+                  ) : undefined
+                }
+              />
+            </Link>
           ))
         )}
       </Container.Flex>

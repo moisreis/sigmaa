@@ -5,6 +5,7 @@ import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import { requireStudent } from '@/lib/auth'
 import type { Subject, TeachingAssignment, User } from '@@/payload-types'
+import { resolveCurrentSchoolClassId } from '@@/lib/academic'
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -48,7 +49,11 @@ export default async function SubjectDetailPage({ params }: PageProps) {
 
   if (!subject) notFound()
 
-  const schoolClassId = relId(student.schoolClass)
+  const schoolClassId = await resolveCurrentSchoolClassId({
+    payload,
+    studentId: String(student.id),
+    fallbackSchoolClass: student.schoolClass,
+  })
   const assignment = schoolClassId
     ? (((
         await payload.find({

@@ -18,6 +18,7 @@ import { getPayload } from 'payload'
 import { calculateCrm } from '@@/lib/calculateCrm'
 import { calculateAverageAttendance } from '@@/lib/calculateAverageAttendance'
 import type { SchoolClass, User } from '@@/payload-types'
+import { resolveCurrentSchoolClassId } from '@@/lib/academic'
 
 export const metadata: Metadata = {
   title: 'Meu Painel',
@@ -44,12 +45,11 @@ export default async function MainStudentPage() {
     overrideAccess: true,
   })) as User
 
-  const schoolClass =
-    student.schoolClass && typeof student.schoolClass === 'object'
-      ? (student.schoolClass as SchoolClass)
-      : null
-  const schoolClassId =
-    schoolClass?.id || (typeof student.schoolClass === 'string' ? student.schoolClass : null)
+  const schoolClassId = await resolveCurrentSchoolClassId({
+    payload,
+    studentId: String(student.id),
+    fallbackSchoolClass: student.schoolClass,
+  })
 
   const today = new Date().toISOString().slice(0, 10)
 
