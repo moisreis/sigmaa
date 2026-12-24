@@ -43,9 +43,9 @@ export default async function SignInPage() {
             />
             <Heading
               as="h1"
-              size="h3"
+              size="h2"
               font="display"
-              weight="medium"
+              weight="light"
               label="Que bom ter você por aqui"
             />
             <Heading
@@ -89,12 +89,13 @@ export default async function SignInPage() {
               left: '4rem',
               color: 'var(--s-color-tertiary-50)',
               zIndex: 2,
+              paddingRight: '4rem',
             }}
             as="h1"
-            size="h2"
+            size="h3"
             font="display"
             weight="light"
-            label="“Se a educação sozinha não transforma a sociedade, sem ela tampouco a sociedade muda.” — Paulo Freire"
+            label="“O correr da vida embrulha tudo. A vida é assim: esquenta e esfria, aperta e daí afrouxa, sossega e depois desinquieta. O que ela quer da gente é coragem.” — Guimarães Rosa"
           />
           <Image
             src={AuthBackground}
