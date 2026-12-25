@@ -1,6 +1,6 @@
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import { APIError, type Access, type CollectionConfig } from 'payload'
-import { registrationNumberField } from '../lib/generateRegistrationNumbers'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
 import { isAdmin } from './Users'
 
 const getRole = (user: unknown): string | undefined =>
@@ -27,7 +27,7 @@ export const Questions: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
-    registrationNumberField('questions'),
+    registrationNumberField({ collection: 'questions', prefix: 'QST' }),
     { name: 'title', type: 'text', admin: { hidden: true } },
     {
       name: 'subject',

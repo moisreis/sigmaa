@@ -1,5 +1,5 @@
 import type { Access, CollectionConfig } from 'payload'
-import { registrationNumberField } from '../lib/generateRegistrationNumbers'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
 import { isAdmin } from './Users'
 
 const isStaff: Access = ({ req: { user } }) =>
@@ -28,7 +28,7 @@ export const Exams: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
-    registrationNumberField('exams'),
+    registrationNumberField({ collection: 'exams', prefix: 'EXM' }),
     {
       name: 'title',
       label: 'Título',

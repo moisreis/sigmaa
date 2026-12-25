@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
-import { calculateAverage, getAcademicSettings } from './gradeCalculation'
+import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings'
+import { calculateAverage } from '@@/domains/governance/domain/average-rule'
 
 type Sum = { total: number; weight: number }
 

@@ -1,5 +1,6 @@
 import type { CollectionConfig, Where } from 'payload'
-import { registrationNumberField } from '../lib/generateRegistrationNumbers'
+import { resolveUserRegistrationPrefix } from '@@/domains/identity/infrastructure/registration-number-prefixes'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
 import { getUser, isAdmin } from '../lib/access'
 
 const requiredForStudent =
@@ -66,7 +67,7 @@ export const Users: CollectionConfig = {
       required: true,
       admin: { placeholder: 'Nome completo', description: 'Nome completo do usuário.' },
     },
-    registrationNumberField('users'),
+    registrationNumberField({ collection: 'users', prefix: resolveUserRegistrationPrefix }),
     {
       name: 'active',
       label: 'Conta ativa',

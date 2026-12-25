@@ -1,6 +1,7 @@
 import type { PayloadRequest } from 'payload'
 import { relId } from './access'
-import { calculateAverage, getAcademicSettings } from './gradeCalculation'
+import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings'
+import { calculateAverage } from '@@/domains/governance/domain/average-rule'
 
 const MIN_LESSONS = 4 // evita "100% de falta" após uma única aula
 

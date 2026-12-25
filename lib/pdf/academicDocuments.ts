@@ -1,8 +1,11 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import type { Payload } from 'payload'
 import { relId } from '../access'
-import { calculateAverage, getAcademicSettings, round1 } from '../gradeCalculation'
-import { resolveCurrentSchoolClassId, toDateOnly } from '../academic'
+import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings'
+import { calculateAverage } from '@@/domains/governance/domain/average-rule'
+import { round1 } from '@@/domains/shared/kernel/rounding'
+import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only'
 
 type RGB = ReturnType<typeof rgb>
 

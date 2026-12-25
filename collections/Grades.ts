@@ -1,7 +1,8 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
 import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
-import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
+import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only'
 import { logAuditChange, pickFields } from '../lib/audit'
 
 const teacherPath = 'assessment.teachingAssignment.teacher'

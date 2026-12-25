@@ -1,7 +1,10 @@
 import type { Payload } from 'payload'
 import { relId } from './access'
-import { calculateAverage, getAcademicSettings, round1, type AverageRule } from './gradeCalculation'
-import { resolveCurrentSchoolClassId, toDateOnly } from './academic'
+import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings'
+import { calculateAverage, type AverageRule } from '@@/domains/governance/domain/average-rule'
+import { round1 } from '@@/domains/shared/kernel/rounding'
+import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only'
 
 export type SubjectSummary = {
   assignmentId: string

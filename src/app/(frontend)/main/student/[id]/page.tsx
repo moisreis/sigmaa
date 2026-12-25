@@ -5,7 +5,7 @@ import { notFound, redirect } from 'next/navigation'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { Media, SchoolClass, User } from '@@/payload-types'
-import { resolveCurrentSchoolClassId } from '@@/lib/academic'
+import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
 import StudentProfileForm from './student-profile-form'
 
 type PageProps = { params: Promise<{ id: string }> }

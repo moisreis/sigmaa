@@ -1,5 +1,3 @@
-import type { Payload } from 'payload'
-
 export type AverageRule = 'weighted_by_assessment_weight' | 'simple_arithmetic'
 
 export type GradeLike = {
@@ -8,6 +6,32 @@ export type GradeLike = {
   maxScore: number
 }
 
+export type AcademicSettings = {
+  averageCalculationRule: AverageRule
+  minAverage: number
+  maxAbsence: number
+}
+
+export const DEFAULT_ACADEMIC_SETTINGS: AcademicSettings = {
+  averageCalculationRule: 'weighted_by_assessment_weight',
+  minAverage: 6,
+  maxAbsence: 25,
+}
+
+/**
+ * @summary
+ * Calculates the average grade on a 0–10 scale according to the institution rule.
+ *
+ * @param grades - Grades with score, assessment weight and maximum score.
+ * @param rule - Institution average calculation rule.
+ * @returns The average, or null when there are no computable grades.
+ *
+ * @example
+ * ```ts
+ * calculateAverage([{ score: 8, weight: 2, maxScore: 10 }], 'weighted_by_assessment_weight')
+ * // 8
+ * ```
+ */
 export function calculateAverage(grades: GradeLike[], rule: AverageRule): number | null {
   const valid = grades.filter((g) => g.maxScore > 0 && !Number.isNaN(g.score))
   if (valid.length === 0) return null
@@ -28,23 +52,4 @@ export function calculateAverage(grades: GradeLike[], rule: AverageRule): number
   }
   if (weights === 0) return null
   return total / weights
-}
-
-export async function getAcademicSettings(payload: Payload) {
-  const { docs } = await payload.find({
-    collection: 'institutions',
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-  const inst = docs[0]
-  return {
-    averageCalculationRule: (inst?.averageCalculationRule || 'weighted_by_assessment_weight') as AverageRule,
-    minAverage: typeof inst?.minAverage === 'number' ? inst.minAverage : 6,
-    maxAbsence: typeof inst?.maxAbsence === 'number' ? inst.maxAbsence : 25,
-  }
-}
-
-export function round1(value: number) {
-  return Math.round(value * 10) / 10
 }

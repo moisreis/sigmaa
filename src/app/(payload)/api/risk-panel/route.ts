@@ -2,7 +2,9 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getUser, relId } from '@/../lib/access'
-import { calculateAverage, getAcademicSettings, round1 } from '@/../lib/gradeCalculation'
+import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings'
+import { calculateAverage } from '@@/domains/governance/domain/average-rule'
+import { round1 } from '@@/domains/shared/kernel/rounding'
 
 export async function GET(req: Request) {
   const payload = await getPayload({ config: configPromise })

@@ -18,7 +18,7 @@ import { getPayload } from 'payload'
 import { calculateCrm } from '@@/lib/calculateCrm'
 import { calculateAverageAttendance } from '@@/lib/calculateAverageAttendance'
 import type { SchoolClass, User } from '@@/payload-types'
-import { resolveCurrentSchoolClassId } from '@@/lib/academic'
+import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
 import { getStudentSubjectSummaries } from '@@/lib/studentAcademicSummary'
 
 export const metadata: Metadata = {

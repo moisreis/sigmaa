@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { registrationNumberField } from '../lib/generateRegistrationNumbers'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
 import { isAdmin } from './Users'
 
 export const Subjects: CollectionConfig = {
@@ -13,7 +13,7 @@ export const Subjects: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
-    registrationNumberField('subjects'),
+    registrationNumberField({ collection: 'subjects', prefix: 'DSC' }),
     {
       name: 'name',
       label: 'Nome',

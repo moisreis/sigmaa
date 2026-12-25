@@ -1,7 +1,8 @@
 import { APIError, type CollectionConfig, type Where } from 'payload'
-import { registrationNumberField } from '../lib/generateRegistrationNumbers'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
 import { getUser, isAdmin, relId } from '../lib/access'
-import { assertPeriodOpenForDate, toDateOnly } from '../lib/academic'
+import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only'
 
 export const Assessments: CollectionConfig = {
   slug: 'assessments',
@@ -26,7 +27,7 @@ export const Assessments: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
-    registrationNumberField('assessments'),
+    registrationNumberField({ collection: 'assessments', prefix: 'ASM' }),
     {
       name: 'teachingAssignment',
       label: 'Atribuição',

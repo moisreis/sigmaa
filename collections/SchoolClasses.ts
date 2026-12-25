@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { registrationNumberField } from '../lib/generateRegistrationNumbers'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
 import { isAdmin } from './Users'
 
 const levels = [
@@ -36,7 +36,7 @@ export const SchoolClasses: CollectionConfig = {
   },
   indexes: [{ fields: ['name', 'educationLevel', 'gradeLevel', 'year'], unique: true }],
   fields: [
-    registrationNumberField('school-classes'),
+    registrationNumberField({ collection: 'school-classes', prefix: 'CLS' }),
     {
       name: 'name',
       label: 'Turma',
