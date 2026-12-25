@@ -1,65 +1,12 @@
-import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin, relId } from '../lib/access'
+import { APIError, type Access, type CollectionConfig } from 'payload'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policies'
+import { relId } from '@@/domains/shared/kernel/relation-id'
+import { getAnnouncementReadScope } from '@@/domains/communication/infrastructure/announcement-scope'
 
 const canPublish: Access = ({ req: { user } }) => {
   const u = getUser(user)
   if (!u) return false
   return u.role === 'administrator' || u.role === 'teacher'
-}
-
-const readAnnouncements: Access = async ({ req }) => {
-  const u = getUser(req.user)
-  if (!u) return false
-  if (u.role === 'administrator' || u.role === 'teacher') return true
-
-  if (u.role === 'student') {
-    // resolve current class (active enrollment fallback to user.schoolClass)
-    const enrollments = await req.payload.find({
-      collection: 'enrollments',
-      where: { and: [{ student: { equals: u.id } }, { status: { equals: 'enrolled' } }] },
-      limit: 1,
-      sort: '-createdAt',
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
-    const enrolledClass = relId((enrollments.docs[0] as any)?.schoolClass)
-    const fallback = relId((req.user as any)?.schoolClass)
-    const classId = enrolledClass || fallback
-    if (!classId) return false
-    const where: Where = { class: { equals: classId } }
-    return where
-  }
-
-  if (u.role === 'guardian') {
-    const students = await req.payload.find({
-      collection: 'users',
-      where: { and: [{ role: { equals: 'student' } }, { guardians: { equals: u.id } }] },
-      limit: 100,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
-    const classIds = new Set<string>()
-    for (const s of students.docs as any[]) {
-      const enrollments = await req.payload.find({
-        collection: 'enrollments',
-        where: { and: [{ student: { equals: s.id } }, { status: { equals: 'enrolled' } }] },
-        limit: 1,
-        sort: '-createdAt',
-        depth: 0,
-        overrideAccess: true,
-        req,
-      })
-      const classId = relId((enrollments.docs[0] as any)?.schoolClass) || relId(s.schoolClass)
-      if (classId) classIds.add(classId)
-    }
-    if (classIds.size === 0) return false
-    const where: Where = { class: { in: [...classIds] } }
-    return where
-  }
-
-  return false
 }
 
 export const Announcements: CollectionConfig = {
@@ -71,16 +18,13 @@ export const Announcements: CollectionConfig = {
     description: 'Comunicados publicados para turmas.',
   },
   access: {
-    read: readAnnouncements,
+    read: async ({ req }) => getAnnouncementReadScope(req),
     create: canPublish,
     update: ({ req: { user } }) => {
       const u = getUser(user)
       if (!u) return false
       if (u.role === 'administrator') return true
-      if (u.role === 'teacher') {
-        const where: Where = { author: { equals: u.id } }
-        return where
-      }
+      if (u.role === 'teacher') return { author: { equals: u.id } }
       return false
     },
     delete: isAdmin,
@@ -141,7 +85,9 @@ export const Announcements: CollectionConfig = {
             overrideAccess: true,
             req,
           })
-          if (!assignments.docs[0]) throw new APIError('Você só pode publicar comunicados para turmas em que leciona.', 403)
+          if (!assignments.docs[0]) {
+            throw new APIError('Você só pode publicar comunicados para turmas em que leciona.', 403)
+          }
         }
         return data
       },

@@ -1,31 +1,25 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { getUser, relId } from '@/../lib/access'
-import { buildTranscriptPdf } from '@/../lib/pdf/academicDocuments'
-
-async function canAccessStudent(payload: Awaited<ReturnType<typeof getPayload>>, user: any, studentId: string) {
-  const u = getUser(user)
-  if (!u) return false
-  if (u.role === 'administrator' || u.role === 'teacher') return true
-  if (u.role === 'student') return String(u.id) === String(studentId)
-  if (u.role === 'guardian') {
-    const student = await payload.findByID({ collection: 'users', id: studentId, depth: 0, overrideAccess: true }).catch(() => null) as any
-    const guardianIds = Array.isArray(student?.guardians) ? student.guardians.map((g: any) => relId(g)) : []
-    return guardianIds.includes(String(u.id))
-  }
-  return false
-}
+import { issueTranscript } from '@@/domains/documents/application/issue-transcript'
 
 export async function GET(req: Request, { params }: { params: Promise<{ studentId: string }> }) {
   const { studentId } = await params
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: req.headers })
-  if (!(await canAccessStudent(payload, user, studentId))) {
-    return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
+
+  try {
+    const { bytes, filename } = await issueTranscript({ payload, user, studentId })
+    return new NextResponse(Buffer.from(bytes), {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `inline; filename="${filename}"`,
+      },
+    })
+  } catch (e: any) {
+    return NextResponse.json(
+      { error: e?.message || 'Não autorizado.' },
+      { status: e?.status === 401 ? 401 : 400 },
+    )
   }
-  const { bytes, filename } = await buildTranscriptPdf(payload, studentId)
-  return new NextResponse(Buffer.from(bytes), {
-    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${filename}"` },
-  })
 }

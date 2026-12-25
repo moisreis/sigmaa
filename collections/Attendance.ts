@@ -1,6 +1,8 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin, relId } from '../lib/access'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policies'
+import { relId } from '@@/domains/shared/kernel/relation-id'
 import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk'
+import { notifyGuardiansOfAbsence } from '@@/domains/communication/application/notify-absence'
 import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
 import { toDateOnly } from '@@/domains/shared/kernel/date-only'
 import { recordAttendanceChange } from '@@/domains/diary/application/record-grade-attendance-change'
@@ -136,39 +138,12 @@ export const Attendance: CollectionConfig = {
           previousDoc: previousDoc as unknown as Record<string, unknown> | null,
         })
 
-        // Notify guardians when an absence is recorded.
-        if (doc.present === false && (operation === 'create' || previousDoc?.present !== false)) {
-          const studentId = relId(doc.student)
-          if (studentId) {
-            const [student, assignment] = await Promise.all([
-              req.payload.findByID({ collection: 'users', id: studentId, depth: 0, overrideAccess: true, req }),
-              req.payload.findByID({ collection: 'teaching-assignments', id: String(relId(doc.teachingAssignment)), depth: 1, overrideAccess: true, req }),
-            ]) as any[]
-            const guardianIds = Array.isArray(student?.guardians) ? student.guardians.map((g: any) => relId(g)).filter(Boolean) : []
-            const subject = assignment?.subject && typeof assignment.subject === 'object' ? assignment.subject.name : 'disciplina'
-            const className = assignment?.schoolClass && typeof assignment.schoolClass === 'object' ? assignment.schoolClass.name : 'turma'
-            const classId = relId(assignment?.schoolClass)
-            const dateLabel = new Date(String(doc.date)).toLocaleDateString('pt-BR')
-            for (const guardianId of guardianIds) {
-              await req.payload.create({
-                collection: 'notifications',
-                data: {
-                  recipient: guardianId,
-                  type: 'absence',
-                  title: 'Falta registrada',
-                  message: `Foi registrada uma falta para ${student?.name || 'aluno'} em ${subject} (${className}) no dia ${dateLabel}.`,
-                  read: false,
-                  relatedStudent: studentId,
-                  relatedClass: classId || undefined,
-                  sourceId: `attendance:${doc.id}:absence`,
-                } as any,
-                overrideAccess: true,
-                depth: 0,
-                req,
-              })
-            }
-          }
-        }
+        await notifyGuardiansOfAbsence({
+          req,
+          doc: doc as unknown as Record<string, any>,
+          operation,
+          previousDoc: previousDoc as unknown as Record<string, any> | null,
+        })
 
         await evaluateStudentRisk(req, doc.student, doc.teachingAssignment)
       },
