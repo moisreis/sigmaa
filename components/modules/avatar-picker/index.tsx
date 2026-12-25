@@ -2,7 +2,7 @@
 
 import Button from '../button'
 import s from './avatar-picker.module.scss'
-import { useAvatarPickerModel, type AvatarPickerProps } from './avatar-picker-model'
+import { useAvatarPreview, type AvatarPickerProps } from './preview'
 
 export type { AvatarPickerProps }
 
@@ -21,7 +21,7 @@ export type { AvatarPickerProps }
  * ```
  */
 export default function AvatarPicker(props: AvatarPickerProps) {
-  const model = useAvatarPickerModel(props)
+  const model = useAvatarPreview(props)
 
   return (
     <div className={s.picker}>

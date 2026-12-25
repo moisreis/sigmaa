@@ -52,7 +52,7 @@ function getAvatarUrl(src?: AvatarImageSource | null): string | undefined {
   return src?.src
 }
 
-export function useAvatarModel(props: Pick<AvatarProps, 'name' | 'src' | 'tone'>) {
+export function useAvatarDisplay(props: Pick<AvatarProps, 'name' | 'src' | 'tone'>) {
   const url = getAvatarUrl(props.src)
   const [failedUrl, setFailedUrl] = useState<string>()
   const showImage = Boolean(url) && url !== failedUrl

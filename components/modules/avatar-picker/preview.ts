@@ -4,7 +4,7 @@ export interface AvatarPickerProps {
   currentUrl?: string | null
 }
 
-export function useAvatarPickerModel({ currentUrl }: AvatarPickerProps) {
+export function useAvatarPreview({ currentUrl }: AvatarPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string | null>(null)
 

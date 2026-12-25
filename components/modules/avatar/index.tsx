@@ -2,9 +2,9 @@
 
 import { cva } from 'class-variance-authority'
 import s from './avatar.module.scss'
-import { useAvatarModel, type AvatarProps } from './avatar-model'
+import { useAvatarDisplay, type AvatarProps } from './display'
 
-export { getInitials } from './avatar-model'
+export { getInitials } from './display'
 export type { AvatarProps }
 
 const avatarVariants = cva(s.avatar, {
@@ -54,7 +54,7 @@ const avatarVariants = cva(s.avatar, {
  * ```
  */
 export default function Avatar(props: AvatarProps) {
-  const model = useAvatarModel(props)
+  const model = useAvatarDisplay(props)
 
   return (
     <span
