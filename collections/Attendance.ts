@@ -1,6 +1,6 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
 import { getUser, isAdmin, relId } from '../lib/access'
-import { evaluateRisk } from '../lib/evaluateRisk'
+import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk'
 import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
 import { toDateOnly } from '@@/domains/shared/kernel/date-only'
 import { recordAttendanceChange } from '@@/domains/diary/application/record-grade-attendance-change'
@@ -170,7 +170,7 @@ export const Attendance: CollectionConfig = {
           }
         }
 
-        await evaluateRisk(req, doc.student, doc.teachingAssignment)
+        await evaluateStudentRisk(req, doc.student, doc.teachingAssignment)
       },
     ],
     afterDelete: [
