@@ -1,8 +1,11 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { useId } from 'react'
+'use client'
+
 import { HugeiconsIcon } from '@hugeicons/react'
 import { cva } from 'class-variance-authority'
 import s from './input.module.scss'
+import { useInputAccessibility, type InputBaseProps, type InputIconProps, type InputProps } from './props'
+
+export type { InputBaseProps, InputIconProps, InputProps, InputSize, InputStatus, InputType } from './props'
 
 const variants = cva(s.input, {
   variants: {
@@ -24,8 +27,6 @@ const variants = cva(s.input, {
   },
 })
 
-type InputIconProps = ComponentProps<typeof HugeiconsIcon>
-
 function InputIcon({
   size = 16,
   color = 'currentColor',
@@ -35,20 +36,26 @@ function InputIcon({
   return <HugeiconsIcon size={size} color={color} strokeWidth={strokeWidth} {...props} />
 }
 
-export interface InputBaseProps extends Omit<
-  ComponentProps<'input'>,
-  'size' | 'children' | 'className' | 'prefix'
-> {
-  label?: string
-  helperText?: string
-  message?: string
-  icon?: ReactNode
-  trailing?: ReactNode
-  status?: 'valid' | 'invalid'
-  size?: 'compact' | 'normal' | 'large'
-  className?: string
-}
-
+/**
+ * @summary
+ * Renders a labeled input with status, icon, helper and message slots.
+ *
+ * @param props - Props of the component.
+ * @param props.label - Optional field label.
+ * @param props.helperText - Optional helper text below the input.
+ * @param props.message - Optional validation/status message.
+ * @param props.icon - Optional leading icon.
+ * @param props.trailing - Optional trailing element.
+ * @param props.status - Validation status.
+ * @param props.size - Visual size variant.
+ *
+ * @returns The rendered input block.
+ *
+ * @example
+ * ```tsx
+ * <InputBase label="Matrícula" />
+ * ```
+ */
 export function InputBase({
   label,
   helperText,
@@ -64,13 +71,7 @@ export function InputBase({
   'aria-describedby': describedBy,
   ...rest
 }: InputBaseProps) {
-  const generatedId = useId()
-  const inputId = id ?? generatedId
-  const helperId = `${inputId}-helper`
-  const messageId = `${inputId}-message`
-  const describedById = [describedBy, helperText ? helperId : null, message ? messageId : null]
-    .filter(Boolean)
-    .join(' ')
+  const accessibility = useInputAccessibility({ id, helperText, message, describedBy })
 
   return (
     <div
@@ -84,31 +85,31 @@ export function InputBase({
       })}
     >
       {label && (
-        <label className={s.input__label} htmlFor={inputId}>
+        <label className={s.input__label} htmlFor={accessibility.inputId}>
           {label}
         </label>
       )}
       <div className={s.input__control}>
         {icon && <div className={s.input__icon}>{icon}</div>}
         <input
-          id={inputId}
+          id={accessibility.inputId}
           type={type}
           className={s.input__field}
           disabled={disabled}
           aria-invalid={status === 'invalid' ? true : undefined}
-          aria-describedby={describedById || undefined}
+          aria-describedby={accessibility.describedById || undefined}
           {...rest}
         />
         {trailing && <div className={s.input__trailing}>{trailing}</div>}
       </div>
       {helperText && (
-        <p id={helperId} className={s.input__helper}>
+        <p id={accessibility.helperId} className={s.input__helper}>
           {helperText}
         </p>
       )}
       {message && (
         <p
-          id={messageId}
+          id={accessibility.messageId}
           className={s.input__message}
           role={status === 'invalid' ? 'alert' : undefined}
         >
@@ -119,12 +120,17 @@ export function InputBase({
   )
 }
 
-type InputType = 'text' | 'email' | 'tel' | 'url' | 'search'
-
-export interface InputProps extends Omit<InputBaseProps, 'type' | 'trailing'> {
-  type?: InputType
-}
-
+/**
+ * @summary
+ * Renders a standard text-like input.
+ *
+ * @returns The rendered input block.
+ *
+ * @example
+ * ```tsx
+ * <Input label="Matrícula" name="registrationNumber" />
+ * ```
+ */
 export default function Input(props: InputProps) {
   return <InputBase {...props} />
 }

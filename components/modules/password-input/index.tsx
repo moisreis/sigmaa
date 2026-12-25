@@ -1,11 +1,16 @@
 'use client'
 
-import type { ComponentProps, ReactNode } from 'react'
-import { useId, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons'
 import { cva } from 'class-variance-authority'
 import s from './password-input.module.scss'
+import { usePasswordInputState, type PasswordInputIconProps, type PasswordInputProps } from './props'
+
+export type {
+  PasswordInputIconProps,
+  PasswordInputProps,
+  PasswordInputSize,
+  PasswordInputStatus,
+} from './props'
 
 const variants = cva(s.input, {
   variants: {
@@ -27,8 +32,6 @@ const variants = cva(s.input, {
   },
 })
 
-type PasswordInputIconProps = ComponentProps<typeof HugeiconsIcon>
-
 function PasswordInputIcon({
   size = 16,
   color = 'currentColor',
@@ -38,21 +41,27 @@ function PasswordInputIcon({
   return <HugeiconsIcon size={size} color={color} strokeWidth={strokeWidth} {...props} />
 }
 
-export interface PasswordInputProps extends Omit<
-  ComponentProps<'input'>,
-  'size' | 'children' | 'className' | 'prefix' | 'type'
-> {
-  label?: string
-  message?: string
-  icon?: ReactNode
-  status?: 'valid' | 'invalid'
-  size?: 'compact' | 'normal' | 'large'
-  className?: string
-  defaultVisible?: boolean
-  showLabel?: string
-  hideLabel?: string
-}
-
+/**
+ * @summary
+ * Renders a password input with visibility toggle.
+ *
+ * @param props - Props of the component.
+ * @param props.label - Optional field label.
+ * @param props.message - Optional validation/status message.
+ * @param props.icon - Optional leading icon.
+ * @param props.status - Validation status.
+ * @param props.size - Visual size variant.
+ * @param props.defaultVisible - Initial visibility state.
+ * @param props.showLabel - Accessible label when password is hidden.
+ * @param props.hideLabel - Accessible label when password is visible.
+ *
+ * @returns The rendered password input block.
+ *
+ * @example
+ * ```tsx
+ * <PasswordInput label="Senha" name="password" />
+ * ```
+ */
 export default function PasswordInput({
   label,
   message,
@@ -69,11 +78,7 @@ export default function PasswordInput({
   'aria-describedby': describedBy,
   ...rest
 }: PasswordInputProps) {
-  const [visible, setVisible] = useState(defaultVisible)
-  const generatedId = useId()
-  const inputId = id ?? generatedId
-  const messageId = `${inputId}-message`
-  const describedById = [describedBy, message ? messageId : null].filter(Boolean).join(' ')
+  const state = usePasswordInputState({ id, message, describedBy, defaultVisible, showLabel, hideLabel })
 
   return (
     <div
@@ -87,23 +92,23 @@ export default function PasswordInput({
       })}
     >
       {label && (
-        <label className={s.input__label} htmlFor={inputId}>
+        <label className={s.input__label} htmlFor={state.inputId}>
           {label}
         </label>
       )}
       <div className={s.input__control}>
         {icon && <div className={s.input__icon}>{icon}</div>}
         <input
-          id={inputId}
+          id={state.inputId}
           className={s.input__field}
           disabled={disabled}
           aria-invalid={status === 'invalid' ? true : undefined}
-          aria-describedby={describedById || undefined}
+          aria-describedby={state.describedById || undefined}
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
           {...rest}
-          type={visible ? 'text' : 'password'}
+          type={state.inputType}
           autoComplete={autoComplete}
         />
         <div className={s.input__trailing}>
@@ -111,18 +116,18 @@ export default function PasswordInput({
             type="button"
             className={s.input__toggle}
             disabled={disabled}
-            aria-label={visible ? hideLabel : showLabel}
-            aria-pressed={visible}
+            aria-label={state.toggleLabel}
+            aria-pressed={state.visible}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => setVisible((current) => !current)}
+            onClick={state.toggleVisibility}
           >
-            <PasswordInputIcon icon={visible ? ViewIcon : ViewOffIcon} />
+            <PasswordInputIcon icon={state.toggleIcon} />
           </button>
         </div>
       </div>
       {message && (
         <p
-          id={messageId}
+          id={state.messageId}
           className={s.input__message}
           role={status === 'invalid' ? 'alert' : undefined}
         >

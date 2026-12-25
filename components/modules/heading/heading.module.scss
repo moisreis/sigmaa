@@ -74,11 +74,11 @@
   &__medium { font-weight: 500; }
   &__bold { font-weight: 700; }
 
-  &__tone_heading { color: var(--s-color-text-heading); }
-  &__tone_body { color: var(--s-color-text-body); }
-  &__tone_muted { color: var(--s-color-text-muted); }
-  &__tone_primary { color: var(--s-color-primary-800); }
-  &__tone_secondary { color: var(--s-color-secondary-700); }
+  &__heading { color: var(--s-color-text-heading); }
+  &__body { color: var(--s-color-text-body); }
+  &__muted { color: var(--s-color-text-muted); }
+  &__primary { color: var(--s-color-primary-800); }
+  &__secondary { color: var(--s-color-secondary-700); }
 
   &__align_start { text-align: start; }
   &__align_center { text-align: center; }

@@ -1,6 +1,18 @@
-import type { ComponentPropsWithoutRef, ElementType } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
+import type { ElementType } from 'react'
+import { cva } from 'class-variance-authority'
 import s from './heading.module.scss'
+import { resolveHeadingSize, type HeadingProps, type HeadingTag } from './props'
+
+export type {
+  HeadingAlign,
+  HeadingFont,
+  HeadingProps,
+  HeadingSize,
+  HeadingTag,
+  HeadingTone,
+  HeadingVariantProps,
+  HeadingWeight,
+} from './props'
 
 const variants = cva(s.heading, {
   variants: {
@@ -23,11 +35,11 @@ const variants = cva(s.heading, {
       bold: s.heading__bold,
     },
     tone: {
-      heading: s.heading__tone_heading,
-      body: s.heading__tone_body,
-      muted: s.heading__tone_muted,
-      primary: s.heading__tone_primary,
-      secondary: s.heading__tone_secondary,
+      heading: s.heading__heading,
+      body: s.heading__body,
+      muted: s.heading__muted,
+      primary: s.heading__primary,
+      secondary: s.heading__secondary,
     },
     align: {
       start: s.heading__align_start,
@@ -48,13 +60,27 @@ const variants = cva(s.heading, {
   },
 })
 
-type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span' | 'div'
-
-type HeadingVariantProps = VariantProps<typeof variants>
-
-type HeadingProps<T extends HeadingTag> = { as?: T; label: string } & HeadingVariantProps &
-  Omit<ComponentPropsWithoutRef<T>, 'as' | 'children' | 'label' | keyof HeadingVariantProps>
-
+/**
+ * @summary
+ * Renders a semantic heading or text element with typography variants.
+ *
+ * @param props - Props of the component.
+ * @param props.as - HTML element to render (defaults to `h2`).
+ * @param props.label - Text content.
+ * @param props.size - Typography size variant.
+ * @param props.weight - Font weight variant.
+ * @param props.tone - Color tone variant.
+ * @param props.align - Text alignment variant.
+ * @param props.font - Font family variant.
+ * @param props.truncate - Enables text truncation.
+ *
+ * @returns The rendered typography element.
+ *
+ * @example
+ * ```tsx
+ * <Heading as="h1" label="SIGMAA" />
+ * ```
+ */
 export default function Heading<T extends HeadingTag = 'h2'>({
   as,
   label,
@@ -68,8 +94,7 @@ export default function Heading<T extends HeadingTag = 'h2'>({
   ...rest
 }: HeadingProps<T> & { className?: string }) {
   const Tag: ElementType = as ?? 'h2'
-  const resolvedSize =
-    size ?? (/^h[1-6]$/.test(Tag as string) ? (Tag as HeadingVariantProps['size']) : undefined)
+  const resolvedSize = resolveHeadingSize(Tag as string, size)
 
   return (
     <Tag

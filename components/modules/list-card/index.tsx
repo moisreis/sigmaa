@@ -1,7 +1,24 @@
-import { Children, type ReactNode } from 'react'
 import Link from 'next/link'
 import { cva } from 'class-variance-authority'
 import s from './list-card.module.scss'
+import {
+  DEFAULT_EMPTY_LABEL,
+  badgeClassName,
+  isListEmpty,
+  type ListCardBadgeProps,
+  type ListCardDateProps,
+  type ListCardItemProps,
+  type ListCardProps,
+} from './props'
+
+export type {
+  ListCardAction,
+  ListCardBadgeProps,
+  ListCardDateProps,
+  ListCardItemProps,
+  ListCardProps,
+  ListCardTone,
+} from './props'
 
 const variants = cva(s.list, {
   variants: {
@@ -19,27 +36,14 @@ const variants = cva(s.list, {
   },
 })
 
-interface ListCardProps {
-  title: string
-  icon?: ReactNode
-  action?: { label: string; href: string }
-  emptyLabel?: string
-  tone?: 'default' | 'accent' | 'primary' | 'secondary' | 'danger' | 'warning'
-  className?: string
-  children?: ReactNode
-}
-
 function ListCardRoot({
   title,
-  icon,
   action,
-  emptyLabel = 'Nada por aqui ainda.',
+  emptyLabel = DEFAULT_EMPTY_LABEL,
   tone,
   className,
   children,
 }: ListCardProps) {
-  const isEmpty = Children.count(children) === 0
-
   return (
     <section className={variants({ tone, className })}>
       <header className={s.list__header}>
@@ -53,21 +57,13 @@ function ListCardRoot({
         )}
       </header>
 
-      {isEmpty ? (
+      {isListEmpty(children) ? (
         <p className={s.list__empty}>{emptyLabel}</p>
       ) : (
         <ul className={s.list__items}>{children}</ul>
       )}
     </section>
   )
-}
-
-interface ListCardItemProps {
-  title: string
-  description?: string
-  leading?: ReactNode
-  trailing?: ReactNode
-  href?: string
 }
 
 function ListCardItem({ title, description, leading, trailing, href }: ListCardItemProps) {
@@ -95,7 +91,7 @@ function ListCardItem({ title, description, leading, trailing, href }: ListCardI
   )
 }
 
-function ListCardDate({ day, month }: { day: string; month: string }) {
+function ListCardDate({ day, month }: ListCardDateProps) {
   return (
     <div className={s.list__date}>
       <strong className={s.list__date_day}>{day}</strong>
@@ -104,18 +100,8 @@ function ListCardDate({ day, month }: { day: string; month: string }) {
   )
 }
 
-function ListCardBadge({
-  highlight = false,
-  children,
-}: {
-  highlight?: boolean
-  children: ReactNode
-}) {
-  return (
-    <span className={[s.list__badge, highlight ? s.list__badge_highlight : ''].join(' ').trim()}>
-      {children}
-    </span>
-  )
+function ListCardBadge({ highlight = false, children }: ListCardBadgeProps) {
+  return <span className={badgeClassName(highlight)}>{children}</span>
 }
 
 const ListCard = Object.assign(ListCardRoot, {
@@ -124,4 +110,17 @@ const ListCard = Object.assign(ListCardRoot, {
   Badge: ListCardBadge,
 })
 
+/**
+ * @summary
+ * Renders a titled card listing items with optional action and empty state.
+ *
+ * @returns The rendered list card with attached slots.
+ *
+ * @example
+ * ```tsx
+ * <ListCard title="Avisos">
+ *   <ListCard.Item title="Reunião" href="/avisos/1" />
+ * </ListCard>
+ * ```
+ */
 export default ListCard
