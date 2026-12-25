@@ -2,7 +2,7 @@
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser } from '@@/domains/identity/application/auth-actions'
 import { relId } from '@@/lib/access'
 
 export type MessageState = {

@@ -1,5 +1,5 @@
-import { getCurrentUser } from '@/lib/auth'
 import { findUserById } from '../infrastructure/user-repository'
+import { getCurrentUser } from './auth-actions'
 
 /**
  * @summary

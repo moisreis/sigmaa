@@ -1,4 +1,4 @@
-@use '../../presentation/scss/mixins' as m;
+@use '../../../presentation/scss/mixins' as m;
 
 .button {
   @include m.flex_Row--between;

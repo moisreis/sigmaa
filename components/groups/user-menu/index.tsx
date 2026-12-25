@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Avatar from '@@/components/modules/avatar'
 import Button from '@@/components/modules/button'
 import DropdownMenu from '@@/components/modules/dropdown-menu'
-import { logoutAction } from '@/lib/auth'
+import { logoutAction } from '@@/domains/identity/application/auth-actions'
 
 // Properties required to render the user menu trigger and links.
 type UserMenuProps = {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Heading from '@@/components/modules/heading'
-import { getCurrentUser, requireStudent } from '@/lib/auth'
+import { getCurrentUser, requireStudent } from '@@/domains/identity/application/auth-actions'
 import { notFound, redirect } from 'next/navigation'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'

@@ -3,7 +3,7 @@ import UserMenu from '@@/components/groups/user-menu'
 import Button from '@@/components/modules/button'
 import Heading from '@@/components/modules/heading'
 import { getHeaderUser } from '@@/domains/identity/application/get-header-user'
-import { getProfileHref } from '@@/lib/routes'
+import { getProfileHref } from '@@/domains/identity/application/get-profile-href'
 import s from './headerbar.module.scss'
 
 /**

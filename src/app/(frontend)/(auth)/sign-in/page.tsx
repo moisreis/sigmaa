@@ -8,7 +8,7 @@ import Separator from '@@/components/modules/separator'
 import Button from '@@/components/modules/button'
 import { ArrowUpRight01FreeIcons } from '@hugeicons/core-free-icons'
 import { redirect } from 'next/navigation'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser } from '@@/domains/identity/application/auth-actions'
 import SignInForm from './sign-in-form'
 
 export const metadata: Metadata = {

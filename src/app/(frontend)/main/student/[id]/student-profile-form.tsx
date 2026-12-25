@@ -9,7 +9,7 @@ import Form from '@@/components/modules/form'
 import Input from '@@/components/modules/input'
 import Box from '@@/components/sections/box'
 import Container from '@@/components/sections/container'
-import { updateStudentProfileAction, type ProfileState } from '@/lib/auth'
+import { updateStudentProfileAction, type ProfileState } from '@@/domains/identity/application/auth-actions'
 
 type Props = {
   studentId: string

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
-import { requirePortalUser } from '@/lib/auth'
+import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
 import { relId } from '@@/lib/access'
 import MessageForm from './message-form'
 

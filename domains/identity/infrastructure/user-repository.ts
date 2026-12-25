@@ -1,33 +1,7 @@
 import 'server-only'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import type { Role, User } from '../domain/user-domain'
-
-/**
- * @summary
- * Narrows an unknown value to a valid **Role** union member.
- *
- * @param value - Raw role value read from the database record.
- * @returns The validated role, or null if invalid.
- *
- * @example
- * ```ts
- * const ROLE = toRole('student');
- * // returns 'student'
- * ```
- */
-function toRole(value: unknown): Role | null {
-  if (
-    value === 'administrator' ||
-    value === 'teacher' ||
-    value === 'student' ||
-    value === 'guardian'
-  ) {
-    return value
-  }
-
-  return null
-}
+import { toRole, type User } from '../domain/user-domain'
 
 /**
  * @summary

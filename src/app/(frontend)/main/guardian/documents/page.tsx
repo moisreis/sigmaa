@@ -1,7 +1,7 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { redirect } from 'next/navigation'
-import { requirePortalUser } from '@/lib/auth'
+import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
 import Heading from '@@/components/modules/heading'

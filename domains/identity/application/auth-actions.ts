@@ -1,10 +1,16 @@
 'use server'
 
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
-import { cookies, headers as getHeaders } from 'next/headers'
 import { redirect } from 'next/navigation'
-import type { User } from '@@/payload-types'
+import {
+  assertActiveUser,
+  authenticateByEmail,
+  clearSessionCookie,
+  createAvatarMedia,
+  findAccountByRegistrationNumber,
+  getCurrentUser as getCurrentUserSession,
+  setSessionCookie,
+  updateUserProfile,
+} from '../infrastructure/payload-auth'
 
 export type SignInState = {
   errors?: {
@@ -37,21 +43,32 @@ function getString(formData: FormData, key: string) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-export async function getCurrentUser(): Promise<User | null> {
-  const payload = await getPayload({ config: configPromise })
-  const headers = await getHeaders()
-  const { user } = await payload.auth({ headers })
-  const typed = (user as User | null) ?? null
-  if (typed?.active === false) return null
-  return typed
+/**
+ * @summary
+ * Returns the active authenticated user, or null.
+ *
+ * @returns The Payload user document, or null.
+ *
+ * @example
+ * ```ts
+ * const user = await getCurrentUser()
+ * ```
+ */
+export async function getCurrentUser() {
+  return getCurrentUserSession()
 }
 
-function assertActiveUser(user: User | null) {
-  if (!user) return null
-  if (user.active === false) return null
-  return user
-}
-
+/**
+ * @summary
+ * Requires an active student session for portal pages.
+ *
+ * @returns The active student document.
+ *
+ * @example
+ * ```ts
+ * const student = await requireStudent()
+ * ```
+ */
 export async function requireStudent() {
   const user = assertActiveUser(await getCurrentUser())
   if (!user) redirect('/sign-in')
@@ -60,12 +77,36 @@ export async function requireStudent() {
   return user
 }
 
+/**
+ * @summary
+ * Requires an active student or guardian session for portal pages.
+ *
+ * @returns The active portal user document.
+ *
+ * @example
+ * ```ts
+ * const user = await requirePortalUser()
+ * ```
+ */
 export async function requirePortalUser() {
   const user = assertActiveUser(await getCurrentUser())
   if (!user || (user.role !== 'student' && user.role !== 'guardian')) redirect('/sign-in')
   return user
 }
 
+/**
+ * @summary
+ * Signs in a portal user with registration number and password.
+ *
+ * @param _prevState - Previous form state.
+ * @param formData - Submitted registration number and password.
+ * @returns Validation or authentication errors, if any.
+ *
+ * @example
+ * ```ts
+ * await loginPortalAction({}, formData)
+ * ```
+ */
 export async function loginPortalAction(
   _prevState: SignInState,
   formData: FormData,
@@ -80,17 +121,7 @@ export async function loginPortalAction(
     return { errors, values: { registrationNumber } }
   }
 
-  const payload = await getPayload({ config: configPromise })
-
-  const found = await payload.find({
-    collection: 'users',
-    where: { registrationNumber: { equals: registrationNumber } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-
-  const account = found.docs[0] as User | undefined
+  const account = await findAccountByRegistrationNumber(registrationNumber)
   if (!account || (account.role !== 'student' && account.role !== 'guardian') || !account.email) {
     return {
       errors: { form: 'Matrícula ou senha inválidos.' },
@@ -105,34 +136,15 @@ export async function loginPortalAction(
   }
 
   try {
-    const result = await payload.login({
-      collection: 'users',
-      data: { email: account.email, password },
-      depth: 0,
-    })
-
-    if (!result.token) {
+    const session = await authenticateByEmail({ email: account.email, password })
+    if (!session) {
       return {
         errors: { form: 'Não foi possível iniciar a sessão. Tente novamente.' },
         values: { registrationNumber },
       }
     }
 
-    const cookieStore = await cookies()
-    const name = `${payload.config.cookiePrefix || 'payload'}-token`
-    cookieStore.set({
-      name,
-      value: result.token,
-      httpOnly: true,
-      path: '/',
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      // Payload token expiry is configured on collection auth; 7 days is a safe default.
-      maxAge:
-        typeof result.exp === 'number'
-          ? Math.max(0, Math.floor((result.exp * 1000 - Date.now()) / 1000))
-          : 60 * 60 * 24 * 7,
-    })
+    await setSessionCookie(session.token, session.exp)
   } catch (e) {
     const message = e instanceof Error ? e.message : ''
     if (message.toLowerCase().includes('desativada')) {
@@ -147,14 +159,34 @@ export async function loginPortalAction(
   redirect(account.role === 'guardian' ? '/main/guardian' : '/main/student')
 }
 
+/**
+ * @summary
+ * Clears the session and redirects to sign-in.
+ *
+ * @example
+ * ```ts
+ * await logoutAction()
+ * ```
+ */
 export async function logoutAction() {
-  const cookieStore = await cookies()
-  const payload = await getPayload({ config: configPromise })
-  const name = `${payload.config.cookiePrefix || 'payload'}-token`
-  cookieStore.delete(name)
+  await clearSessionCookie()
   redirect('/sign-in')
 }
 
+/**
+ * @summary
+ * Updates the authenticated student's contact and avatar information.
+ *
+ * @param studentId - Target student user ID.
+ * @param _prevState - Previous form state.
+ * @param formData - Submitted phone, email and avatar image.
+ * @returns Result state with errors or success message.
+ *
+ * @example
+ * ```ts
+ * await updateStudentProfileAction(studentId, {}, formData)
+ * ```
+ */
 export async function updateStudentProfileAction(
   studentId: string,
   _prevState: ProfileState,
@@ -189,35 +221,23 @@ export async function updateStudentProfileAction(
     return { ok: false, errors, values: { phone, email } }
   }
 
-  const payload = await getPayload({ config: configPromise })
-
   try {
     let avatarId: string | undefined
     if (avatarFile) {
-      const buffer = Buffer.from(await avatarFile.arrayBuffer())
-      const media = await payload.create({
-        collection: 'media',
-        data: { alt: `Foto de perfil de ${user.name || 'aluno'}` },
-        file: {
-          data: buffer,
-          name: avatarFile.name || 'avatar.jpg',
-          mimetype: avatarFile.type,
-          size: avatarFile.size,
-        },
-        overrideAccess: true,
+      avatarId = await createAvatarMedia({
+        buffer: Buffer.from(await avatarFile.arrayBuffer()),
+        name: avatarFile.name || 'avatar.jpg',
+        mimetype: avatarFile.type,
+        size: avatarFile.size,
+        alt: `Foto de perfil de ${user.name || 'aluno'}`,
       })
-      avatarId = String(media.id)
     }
 
-    await payload.update({
-      collection: 'users',
+    await updateUserProfile({
       id: studentId,
-      data: {
-        phone: phone || null,
-        email: email || user.email,
-        ...(avatarId ? { avatar: avatarId } : {}),
-      },
-      overrideAccess: true,
+      phone,
+      email: email || user.email,
+      avatarId,
     })
 
     return {

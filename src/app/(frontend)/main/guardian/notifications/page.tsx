@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
-import { requirePortalUser } from '@/lib/auth'
+import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
 
 export default async function GuardianNotificationsPage() {
   const user = await requirePortalUser()
