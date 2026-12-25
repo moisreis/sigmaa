@@ -25,7 +25,7 @@ export default function ExamActions() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ studentId, essayScore: Number(essayScore || 0) }),
+        body: JSON.stringify({ studentId, essayScore: Number(essayScore || 0), confirmed: true }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.error || 'Falha ao consolidar nota.')

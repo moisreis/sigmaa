@@ -1,8 +1,8 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { getUser } from '@/../lib/access'
-import { consolidateExamGrade } from '@/../lib/pdf/examCorrection'
+import { getUser } from '@@/domains/shared/authorization/access-policies'
+import { consolidateExamGrade } from '@@/domains/assessment/application/consolidate-exam-grade'
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -21,11 +21,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const result = await consolidateExamGrade({
       payload,
+      user,
       examId: id,
       studentId,
       objectiveAnswers: Array.isArray(body?.objectiveAnswers) ? body.objectiveAnswers : [],
       essayScore,
       finalScore: body?.finalScore == null ? undefined : Number(body.finalScore),
+      confirmed: body?.confirmed === true,
     })
     return NextResponse.json({
       ok: true,
@@ -34,6 +36,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       result: result.result,
     })
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message || 'Erro ao consolidar nota.' }, { status: 400 })
+    return NextResponse.json(
+      { error: e?.message || 'Erro ao consolidar nota.' },
+      { status: e?.status === 403 ? 403 : 400 },
+    )
   }
 }

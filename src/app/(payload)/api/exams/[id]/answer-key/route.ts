@@ -1,8 +1,8 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { buildExamPdf } from '@/../lib/pdf/examDocument'
-import { getUser } from '@/../lib/access'
+import { generateExamPdf } from '@@/domains/assessment/application/generate-exam-pdf'
+import { getUser } from '@@/domains/shared/authorization/access-policies'
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -12,15 +12,31 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!u || (u.role !== 'administrator' && u.role !== 'teacher')) {
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
   }
+
   const url = new URL(req.url)
   const version = url.searchParams.get('version') || undefined
   const seedParam = url.searchParams.get('seed')
   const seed = seedParam ? Number(seedParam) : undefined
-  const { bytes, filename } = await buildExamPdf(payload, id, { answerKey: true, versionLabel: version, shuffleSeed: Number.isFinite(seed) ? seed : undefined })
-  return new NextResponse(Buffer.from(bytes), {
-    headers: {
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `inline; filename="${filename}"`,
-    },
-  })
+
+  try {
+    const { bytes, filename } = await generateExamPdf({
+      payload,
+      examId: id,
+      user,
+      answerKey: true,
+      versionLabel: version,
+      shuffleSeed: Number.isFinite(seed) ? seed : undefined,
+    })
+    return new NextResponse(Buffer.from(bytes), {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `inline; filename="${filename}"`,
+      },
+    })
+  } catch (e: any) {
+    return NextResponse.json(
+      { error: e?.message || 'Erro ao gerar gabarito.' },
+      { status: e?.status === 403 ? 403 : 400 },
+    )
+  }
 }
