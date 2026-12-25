@@ -14,7 +14,8 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "styles:build": "sass presentation/scss/styles.scss presentation/css/styles.css --no-source-map",
-    "styles:watch": "sass --watch presentation/scss/styles.scss:presentation/css/styles.css --no-source-map"
+    "styles:watch": "sass --watch presentation/scss/styles.scss:presentation/css/styles.css --no-source-map",
+    "format:watch": "onchange -f add -f change \"src/**/*.{ts,tsx,scss}\" -- prettier --write {{changed}}"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.5.0",
@@ -42,7 +43,8 @@
     "@types/react-dom": "19.2.3",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.4.6",
-    "prettier": "^3.4.2",
+    "onchange": "^7.1.0",
+    "prettier": "^3.10.3",
     "typescript": "5.7.3"
   },
   "engines": {

@@ -119,7 +119,7 @@ $border-tones: (
   &__border_4 { --bw: 4px; }
 
   @each $name, $color in $border-tones {
-    &__tone_#{$name} { --bc: #{$color}; }
+    &__#{$name} { --bc: #{$color}; }
   }
 
   &__side_all { border-width: var(--bw); }

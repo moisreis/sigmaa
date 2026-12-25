@@ -1,41 +1,30 @@
-import type { ComponentPropsWithoutRef, ElementType } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
+import type { ElementType } from 'react'
+import { cva } from 'class-variance-authority'
 import s from './container.module.scss'
+import {
+  COLUMNS_CLASSES,
+  FILL_CLASSES,
+  GAP_CLASSES,
+  PADDING_CLASSES,
+  type ContainerBaseProps,
+  type ContainerFlexProps,
+  type ContainerGridProps,
+  type PolymorphicProps,
+} from './props'
 
-const gap = {
-  1: s.container__gap_1,
-  2: s.container__gap_2,
-  3: s.container__gap_3,
-  4: s.container__gap_4,
-  6: s.container__gap_6,
-  8: s.container__gap_8,
-  10: s.container__gap_10,
-  12: s.container__gap_12,
-  16: s.container__gap_16,
-  20: s.container__gap_20,
-  24: s.container__gap_24,
-  40: s.container__gap_40,
-}
-
-const padding = {
-  1: s.container__padding_1,
-  2: s.container__padding_2,
-  3: s.container__padding_3,
-  4: s.container__padding_4,
-  6: s.container__padding_6,
-  8: s.container__padding_8,
-  10: s.container__padding_10,
-  12: s.container__padding_12,
-  16: s.container__padding_16,
-  20: s.container__padding_20,
-  24: s.container__padding_24,
-  40: s.container__padding_40,
-}
-
-const fill = { true: s.container__fill, false: null }
+export type {
+  ContainerAlign,
+  ContainerBaseProps,
+  ContainerColumns,
+  ContainerFlexProps,
+  ContainerGridProps,
+  ContainerSpacing,
+  ContainerVariant,
+  PolymorphicProps,
+} from './props'
 
 const baseVariants = cva(s.container, {
-  variants: { padding, fill },
+  variants: { padding: PADDING_CLASSES, fill: FILL_CLASSES },
 })
 
 const flexVariants = cva(s.container, {
@@ -64,55 +53,57 @@ const flexVariants = cva(s.container, {
       stretch: s.container__align_stretch,
     },
     wrap: { true: s.container__wrap, false: null },
-    gap,
-    padding,
-    fill,
+    gap: GAP_CLASSES,
+    padding: PADDING_CLASSES,
+    fill: FILL_CLASSES,
   },
   defaultVariants: { variant: 'row' },
 })
 
 const gridVariants = cva(s.container, {
   variants: {
-    columns: {
-      1: s.container__cols_1,
-      2: s.container__cols_2,
-      3: s.container__cols_3,
-      4: s.container__cols_4,
-      5: s.container__cols_5,
-      6: s.container__cols_6,
-      7: s.container__cols_7,
-      8: s.container__cols_8,
-      9: s.container__cols_9,
-      10: s.container__cols_10,
-      11: s.container__cols_11,
-      12: s.container__cols_12,
-      13: s.container__cols_13,
-      14: s.container__cols_14,
-      15: s.container__cols_15,
-      16: s.container__cols_16,
-    },
+    columns: COLUMNS_CLASSES,
     collapse: { true: s.container__collapse, false: null },
-    gap,
-    padding,
-    fill,
+    gap: GAP_CLASSES,
+    padding: PADDING_CLASSES,
+    fill: FILL_CLASSES,
   },
   defaultVariants: { columns: 1 },
 })
 
-type PolymorphicProps<T extends ElementType, V> = { as?: T } & V &
-  Omit<ComponentPropsWithoutRef<T>, 'as' | keyof V>
-
+/**
+ * @summary
+ * Renders a polymorphic base container.
+ *
+ * @returns The rendered container element.
+ *
+ * @example
+ * ```tsx
+ * <Container padding={4}>...</Container>
+ * ```
+ */
 function Container<T extends ElementType = 'div'>({
   as,
   padding,
   fill,
   className,
   ...rest
-}: PolymorphicProps<T, VariantProps<typeof baseVariants>> & { className?: string }) {
+}: PolymorphicProps<T, ContainerBaseProps>) {
   const Tag: ElementType = as ?? 'div'
   return <Tag className={baseVariants({ padding, fill, className })} {...rest} />
 }
 
+/**
+ * @summary
+ * Renders a polymorphic flex container.
+ *
+ * @returns The rendered flex container element.
+ *
+ * @example
+ * ```tsx
+ * <Container.Flex variant="col">...</Container.Flex>
+ * ```
+ */
 function Flex<T extends ElementType = 'div'>({
   as,
   variant,
@@ -123,7 +114,7 @@ function Flex<T extends ElementType = 'div'>({
   fill,
   className,
   ...rest
-}: PolymorphicProps<T, VariantProps<typeof flexVariants>> & { className?: string }) {
+}: PolymorphicProps<T, ContainerFlexProps>) {
   const Tag: ElementType = as ?? 'div'
   return (
     <Tag
@@ -133,6 +124,17 @@ function Flex<T extends ElementType = 'div'>({
   )
 }
 
+/**
+ * @summary
+ * Renders a polymorphic grid container.
+ *
+ * @returns The rendered grid container element.
+ *
+ * @example
+ * ```tsx
+ * <Container.Grid columns={2}>...</Container.Grid>
+ * ```
+ */
 function Grid<T extends ElementType = 'div'>({
   as,
   columns,
@@ -142,7 +144,7 @@ function Grid<T extends ElementType = 'div'>({
   fill,
   className,
   ...rest
-}: PolymorphicProps<T, VariantProps<typeof gridVariants>> & { className?: string }) {
+}: PolymorphicProps<T, ContainerGridProps>) {
   const Tag: ElementType = as ?? 'div'
   return (
     <Tag className={gridVariants({ columns, collapse, gap, padding, fill, className })} {...rest} />
