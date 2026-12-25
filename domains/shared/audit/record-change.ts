@@ -1,11 +1,11 @@
+import 'server-only'
 import type { PayloadRequest } from 'payload'
-import { relId } from './access'
+import { relId } from '../kernel/relation-id'
 
-type AuditCollection = 'grades' | 'attendance'
+export type AuditCollection = 'grades' | 'attendance'
+export type AuditAction = 'create' | 'update' | 'delete'
 
-type AuditAction = 'create' | 'update' | 'delete'
-
-export async function logAuditChange(args: {
+export type AuditRecordArgs = {
   req: PayloadRequest
   collection: AuditCollection
   action: AuditAction
@@ -13,7 +13,20 @@ export async function logAuditChange(args: {
   previousValues?: unknown
   newValues?: unknown
   context?: unknown
-}) {
+}
+
+/**
+ * @summary
+ * Persists an audit entry for a diary change without blocking the operation.
+ *
+ * @param args - Change metadata, before/after snapshots and Payload request.
+ *
+ * @example
+ * ```ts
+ * await recordAuditChange({ req, collection: 'grades', action: 'update', documentId: doc.id })
+ * ```
+ */
+export async function recordAuditChange(args: AuditRecordArgs): Promise<void> {
   const { req } = args
   const documentId = relId(args.documentId)
   if (!documentId) return
@@ -44,11 +57,4 @@ export async function logAuditChange(args: {
       error,
     })
   }
-}
-
-export function pickFields<T extends Record<string, unknown>>(obj: T | null | undefined, keys: string[]) {
-  const out: Record<string, unknown> = {}
-  if (!obj) return out
-  for (const key of keys) out[key] = obj[key]
-  return out
 }

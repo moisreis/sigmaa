@@ -15,11 +15,11 @@ import Link from 'next/link'
 import { requireStudent } from '@@/domains/identity/application/auth-actions'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { calculateCrm } from '@@/lib/calculateCrm'
-import { calculateAverageAttendance } from '@@/lib/calculateAverageAttendance'
+import { calculateCrm } from '@@/domains/diary/application/calculate-class-crm'
+import { getAverageAttendance } from '@@/domains/diary/application/get-attendance-summary'
 import type { SchoolClass, User } from '@@/payload-types'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
-import { getStudentSubjectSummaries } from '@@/lib/studentAcademicSummary'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
 
 export const metadata: Metadata = {
   title: 'Meu Painel',
@@ -55,7 +55,7 @@ export default async function MainStudentPage() {
   const today = new Date().toISOString().slice(0, 10)
 
   const [attendance, crmResult, assignments] = await Promise.all([
-    calculateAverageAttendance(payload, String(student.id)),
+    getAverageAttendance(payload, String(student.id)),
     schoolClassId ? calculateCrm(payload, String(schoolClassId)) : Promise.resolve(null),
     schoolClassId
       ? payload.find({

@@ -3,7 +3,7 @@ import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
 import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
 import { toDateOnly } from '@@/domains/shared/kernel/date-only'
-import { logAuditChange, pickFields } from '../lib/audit'
+import { recordAttendanceChange } from '@@/domains/diary/application/record-grade-attendance-change'
 
 const read: Access = ({ req: { user } }) => {
   const u = getUser(user)
@@ -129,16 +129,11 @@ export const Attendance: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, req, operation }) => {
-        await logAuditChange({
+        await recordAttendanceChange({
           req,
-          collection: 'attendance',
           action: operation === 'create' ? 'create' : 'update',
-          documentId: doc.id,
-          previousValues: previousDoc
-            ? pickFields(previousDoc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present'])
-            : null,
-          newValues: pickFields(doc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present']),
-          context: { student: relId(doc.student), teachingAssignment: relId(doc.teachingAssignment) },
+          doc: doc as unknown as Record<string, unknown>,
+          previousDoc: previousDoc as unknown as Record<string, unknown> | null,
         })
 
         // Notify guardians when an absence is recorded.
@@ -180,14 +175,10 @@ export const Attendance: CollectionConfig = {
     ],
     afterDelete: [
       async ({ doc, req }) => {
-        await logAuditChange({
+        await recordAttendanceChange({
           req,
-          collection: 'attendance',
           action: 'delete',
-          documentId: doc.id,
-          previousValues: pickFields(doc as Record<string, unknown>, ['student', 'teachingAssignment', 'date', 'present']),
-          newValues: null,
-          context: { student: relId(doc.student), teachingAssignment: relId(doc.teachingAssignment) },
+          doc: doc as unknown as Record<string, unknown>,
         })
       },
     ],

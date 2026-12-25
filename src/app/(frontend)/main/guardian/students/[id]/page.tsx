@@ -5,7 +5,7 @@ import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
 import Heading from '@@/components/modules/heading'
-import { getStudentSubjectSummaries } from '@@/lib/studentAcademicSummary'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
 import { relId } from '@@/lib/access'
 import type { User } from '@@/payload-types'
 

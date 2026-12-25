@@ -1,5 +1,6 @@
 import 'server-only'
 import type { Payload, PayloadRequest } from 'payload'
+import type { AcademicPeriodLike } from '../domain/academic-period'
 
 /**
  * @summary
@@ -34,4 +35,27 @@ export async function findClosedPeriodForDate(args: {
     req,
   })
   return res.docs[0] ?? null
+}
+
+/**
+ * @summary
+ * Lists academic periods ordered by start date.
+ *
+ * @param args - Initialized Payload instance.
+ * @returns Academic period documents.
+ *
+ * @example
+ * ```ts
+ * const periods = await findAcademicPeriods({ payload })
+ * ```
+ */
+export async function findAcademicPeriods(args: { payload: Payload }): Promise<AcademicPeriodLike[]> {
+  const res = await args.payload.find({
+    collection: 'academic-periods',
+    sort: 'startDate',
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  })
+  return res.docs as AcademicPeriodLike[]
 }

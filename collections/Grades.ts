@@ -3,7 +3,7 @@ import { getUser, isAdmin, relId } from '../lib/access'
 import { evaluateRisk } from '../lib/evaluateRisk'
 import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
 import { toDateOnly } from '@@/domains/shared/kernel/date-only'
-import { logAuditChange, pickFields } from '../lib/audit'
+import { recordGradeChange } from '@@/domains/diary/application/record-grade-attendance-change'
 
 const teacherPath = 'assessment.teachingAssignment.teacher'
 
@@ -137,16 +137,11 @@ export const Grades: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, req, operation }) => {
-        await logAuditChange({
+        await recordGradeChange({
           req,
-          collection: 'grades',
           action: operation === 'create' ? 'create' : 'update',
-          documentId: doc.id,
-          previousValues: previousDoc
-            ? pickFields(previousDoc as Record<string, unknown>, ['student', 'assessment', 'score'])
-            : null,
-          newValues: pickFields(doc as Record<string, unknown>, ['student', 'assessment', 'score']),
-          context: { student: relId(doc.student), assessment: relId(doc.assessment) },
+          doc: doc as unknown as Record<string, unknown>,
+          previousDoc: previousDoc as unknown as Record<string, unknown> | null,
         })
 
         const assessment = await req.payload.findByID({
@@ -161,14 +156,10 @@ export const Grades: CollectionConfig = {
     ],
     afterDelete: [
       async ({ doc, req }) => {
-        await logAuditChange({
+        await recordGradeChange({
           req,
-          collection: 'grades',
           action: 'delete',
-          documentId: doc.id,
-          previousValues: pickFields(doc as Record<string, unknown>, ['student', 'assessment', 'score']),
-          newValues: null,
-          context: { student: relId(doc.student), assessment: relId(doc.assessment) },
+          doc: doc as unknown as Record<string, unknown>,
         })
       },
     ],

@@ -8,7 +8,7 @@ import Container from '@@/components/sections/container'
 import { requireStudent } from '@@/domains/identity/application/auth-actions'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { getStudentSubjectSummaries } from '@@/lib/studentAcademicSummary'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
 
 function formatDateLabel(value?: string | null) {
   if (!value) return 'Avaliação'
