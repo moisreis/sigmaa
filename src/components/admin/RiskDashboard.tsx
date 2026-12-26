@@ -48,10 +48,7 @@ export default function RiskDashboard() {
 
   return (
     <>
-      <h3>Painel de alertas por turma</h3>
-      {classes.length === 0 ? (
-        <Banner type="info">Nenhum alerta encontrado.</Banner>
-      ) : (
+      {classes.length > 0 &&
         buildTable<ClassAlertSummary>(
           ['Turma', 'Total', 'Abertos', 'Confirmados', 'Descartados', 'Média', 'Faltas', 'Disciplinas'],
           classes,
@@ -65,13 +62,9 @@ export default function RiskDashboard() {
             c.absence,
             c.subjects.join(', ') || '—',
           ],
-        )
-      )}
+        )}
 
-      <h3>Alertas recentes (critério e valor observado)</h3>
-      {recentAlerts.length === 0 ? (
-        <Banner type="info">Nenhum alerta.</Banner>
-      ) : (
+      {recentAlerts.length > 0 &&
         buildTable<RecentAlertSummary>(
           ['Aluno', 'Turma', 'Disciplina', 'Critério', 'Valor observado', 'Situação'],
           recentAlerts,
@@ -85,25 +78,14 @@ export default function RiskDashboard() {
               {a.status}
             </Pill>,
           ],
-        )
-      )}
-      <Banner type="info">
-        Para confirmar/descartar, abra o registro em Alertas de risco e informe justificativa.
-      </Banner>
+        )}
 
-      {raceSummary.length > 0 && (
-        <>
-          <h3>Indicadores agregados por raça/cor (sem identificação individual)</h3>
-          {buildTable<RaceAggregate>(
-            ['Raça/cor', 'Alunos', 'Com alerta aberto/confirmado', '% em risco'],
-            raceSummary,
-            (r) => [r.raceColor, r.students, r.withOpenOrConfirmedAlert, `${r.percentAtRisk}%`],
-          )}
-          <Banner type="warning">
-            Uso restrito à coordenação. Não usar estes dados como critério de alerta individual.
-          </Banner>
-        </>
-      )}
+      {raceSummary.length > 0 &&
+        buildTable<RaceAggregate>(
+          ['Raça/cor', 'Alunos', 'Com alerta aberto/confirmado', '% em risco'],
+          raceSummary,
+          (r) => [r.raceColor, r.students, r.withOpenOrConfirmedAlert, `${r.percentAtRisk}%`],
+        )}
     </>
   )
 }
