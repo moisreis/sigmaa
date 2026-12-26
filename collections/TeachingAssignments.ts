@@ -6,6 +6,7 @@ export const TeachingAssignments: CollectionConfig = {
   slug: 'teaching-assignments',
   labels: { singular: 'Atribuição', plural: 'Atribuições' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'teacher', 'registrationNumber'],
   },

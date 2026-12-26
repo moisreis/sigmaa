@@ -5,6 +5,7 @@ export const AcademicPeriods: CollectionConfig = {
   slug: 'academic-periods',
   labels: { singular: 'Período letivo', plural: 'Períodos letivos' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'name',
     defaultColumns: ['name', 'year', 'startDate', 'endDate', 'status'],
   },

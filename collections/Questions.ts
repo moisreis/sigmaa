@@ -13,6 +13,7 @@ export const Questions: CollectionConfig = {
   slug: 'questions',
   labels: { singular: 'Questão', plural: 'Questões' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'subject', 'type', 'difficulty', 'registrationNumber'],
   },

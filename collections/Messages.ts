@@ -16,6 +16,7 @@ export const Messages: CollectionConfig = {
   slug: 'messages',
   labels: { singular: 'Mensagem', plural: 'Mensagens' },
   admin: {
+    hideAPIURL: true,
     defaultColumns: ['from', 'to', 'student', 'createdAt', 'read'],
   },
   access: {

@@ -6,6 +6,7 @@ export const Enrollments: CollectionConfig = {
   slug: 'enrollments',
   labels: { singular: 'Matrícula', plural: 'Matrículas' },
   admin: {
+    hideAPIURL: true,
     defaultColumns: ['student', 'schoolClass', 'academicYear', 'status', 'startDate'],
     description: 'Histórico de matrículas do aluno por turma/ano letivo.',
   },

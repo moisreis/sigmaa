@@ -25,6 +25,7 @@ export const SchoolClasses: CollectionConfig = {
   slug: 'school-classes',
   labels: { singular: 'Turma', plural: 'Turmas' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'name',
     defaultColumns: ['name', 'educationLevel', 'gradeLevel', 'year'],
   },

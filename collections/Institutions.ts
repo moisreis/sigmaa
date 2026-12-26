@@ -5,7 +5,7 @@ export const Institutions: CollectionConfig = {
   slug: 'institutions',
   labels: { singular: 'Instituição', plural: 'Instituições' },
   access: { read: ({ req: { user } }) => Boolean(user), create: isAdmin, update: isAdmin, delete: isAdmin },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'acronym', 'cnpj'] },
+  admin: { hideAPIURL: true, useAsTitle: 'name', defaultColumns: ['name', 'acronym', 'cnpj'] },
   fields: [
     {
       type: 'collapsible',

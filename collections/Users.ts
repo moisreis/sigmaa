@@ -13,7 +13,7 @@ export { isAdmin } from '@@/domains/shared/authorization/access-policy'
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Usuário', plural: 'Usuários' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'email', 'role', 'active', 'registrationNumber'] },
+  admin: { hideAPIURL: true, useAsTitle: 'name', defaultColumns: ['name', 'email', 'role', 'active', 'registrationNumber'] },
   auth: {
     lockTime: 10 * 60 * 1000,
     maxLoginAttempts: 5,

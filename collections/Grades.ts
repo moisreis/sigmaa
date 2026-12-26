@@ -27,7 +27,7 @@ const read: Access = ({ req: { user } }) => {
 export const Grades: CollectionConfig = {
   slug: 'grades',
   labels: { singular: 'Nota', plural: 'Notas' },
-  admin: { defaultColumns: ['student', 'assessment', 'score'] },
+  admin: { hideAPIURL: true, defaultColumns: ['student', 'assessment', 'score'] },
   access: {
     read,
     create: ({ req: { user } }) => {

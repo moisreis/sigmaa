@@ -9,6 +9,7 @@ export const Exams: CollectionConfig = {
   slug: 'exams',
   labels: { singular: 'Prova', plural: 'Provas' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'assessment', 'registrationNumber'],
     components: {

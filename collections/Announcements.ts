@@ -13,6 +13,7 @@ export const Announcements: CollectionConfig = {
   slug: 'announcements',
   labels: { singular: 'Comunicado', plural: 'Comunicados' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'class', 'publishedAt', 'author'],
     description: 'Comunicados publicados para turmas.',

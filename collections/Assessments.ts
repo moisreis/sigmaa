@@ -8,7 +8,7 @@ import { toDateOnly } from '@@/domains/shared/kernel/date-only-kernel'
 export const Assessments: CollectionConfig = {
   slug: 'assessments',
   labels: { singular: 'Avaliação', plural: 'Avaliações' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'teachingAssignment', 'appliedOn'] },
+  admin: { hideAPIURL: true, useAsTitle: 'title', defaultColumns: ['title', 'teachingAssignment', 'appliedOn'] },
   access: {
     read: ({ req: { user } }) => Boolean(getUser(user)),
     create: ({ req: { user } }) => {

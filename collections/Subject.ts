@@ -5,7 +5,7 @@ import { isAdmin } from './Users'
 export const Subjects: CollectionConfig = {
   slug: 'subjects',
   labels: { singular: 'Disciplina', plural: 'Disciplinas' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'registrationNumber'] },
+  admin: { hideAPIURL: true, useAsTitle: 'name', defaultColumns: ['name', 'registrationNumber'] },
   access: {
     read: ({ req: { user } }) => Boolean(user),
     create: isAdmin,

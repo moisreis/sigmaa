@@ -33,6 +33,7 @@ export const RiskAlerts: CollectionConfig = {
   slug: 'risk-alerts',
   labels: { singular: 'Alerta de risco', plural: 'Alertas de risco' },
   admin: {
+    hideAPIURL: true,
     defaultColumns: ['student', 'teachingAssignment', 'criterion', 'observed', 'status', 'updatedAt'],
     description: 'Alertas gerados por média/frequência abaixo do limite. Dados sensíveis não são usados como critério.',
   },

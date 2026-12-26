@@ -5,6 +5,7 @@ export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
   labels: { singular: 'Registro de auditoria', plural: 'Registros de auditoria' },
   admin: {
+    hideAPIURL: true,
     useAsTitle: 'documentId',
     defaultColumns: ['collection', 'action', 'documentId', 'changedBy', 'changedAt'],
     description: 'Histórico de alterações em registros acadêmicos (notas e frequência).',

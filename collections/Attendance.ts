@@ -37,7 +37,7 @@ const update: Access = ({ req: { user } }) => {
 export const Attendance: CollectionConfig = {
   slug: 'attendance',
   labels: { singular: 'Frequência', plural: 'Frequências' },
-  admin: { defaultColumns: ['student', 'teachingAssignment', 'date', 'present'] },
+  admin: { hideAPIURL: true, defaultColumns: ['student', 'teachingAssignment', 'date', 'present'] },
   access: {
     read,
     create: ({ req: { user } }) => {

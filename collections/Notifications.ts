@@ -5,6 +5,7 @@ export const Notifications: CollectionConfig = {
   slug: 'notifications',
   labels: { singular: 'Notificação', plural: 'Notificações' },
   admin: {
+    hideAPIURL: true,
     defaultColumns: ['recipient', 'type', 'title', 'read', 'createdAt'],
   },
   access: {

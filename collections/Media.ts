@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Mídia', plural: 'Mídias' },
-  admin: { useAsTitle: 'alt', defaultColumns: ['alt', 'updatedAt'] },
+  admin: { hideAPIURL: true, useAsTitle: 'alt', defaultColumns: ['alt', 'updatedAt'] },
   access: {
     read: () => true,
   },
