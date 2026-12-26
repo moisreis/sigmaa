@@ -23,7 +23,7 @@
     "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
-    "@payloadcms/ui": "3.97.0",
+    "@payloadcms/ui": "^3.97.0",
     "class-variance-authority": "^0.7.1",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",

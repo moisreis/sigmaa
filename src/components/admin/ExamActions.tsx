@@ -1,20 +1,41 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { useDocumentInfo } from '@payloadcms/ui'
+import {
+  Banner,
+  Button,
+  Card,
+  FieldDescription,
+  Spinner,
+  TextInput,
+  toast,
+  useDocumentInfo,
+} from '@payloadcms/ui'
+
+type ConsolidateResponse = {
+  error?: string
+  gradeId?: string
+  message?: string
+  ok?: boolean
+  result?: {
+    objectiveCorrect?: number
+    objectiveTotal?: number
+    suggestedScore?: number
+  }
+}
 
 export default function ExamActions() {
   const { id } = useDocumentInfo()
   const examId = useMemo(() => (id ? String(id) : ''), [id])
   const [studentId, setStudentId] = useState('')
   const [essayScore, setEssayScore] = useState('0')
-  const [result, setResult] = useState<any>(null)
+  const [result, setResult] = useState<ConsolidateResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  if (!examId) return <div style={{ padding: 16 }}>Salve a prova para habilitar as ações.</div>
-
-  const open = (path: string) => window.open(path, '_blank', 'noopener,noreferrer')
+  if (!examId) {
+    return <Banner type="info">Salve a prova para habilitar as ações.</Banner>
+  }
 
   const consolidate = async () => {
     setLoading(true)
@@ -27,47 +48,74 @@ export default function ExamActions() {
         credentials: 'include',
         body: JSON.stringify({ studentId, essayScore: Number(essayScore || 0), confirmed: true }),
       })
-      const data = await res.json()
+      const data = (await res.json()) as ConsolidateResponse
       if (!res.ok) throw new Error(data?.error || 'Falha ao consolidar nota.')
       setResult(data)
-    } catch (e: any) {
-      setError(e?.message || 'Erro ao consolidar.')
+      toast.success(data.message || 'Nota consolidada no diário com sucesso.')
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Erro ao consolidar.'
+      setError(message)
+      toast.error(message)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div style={{ display: 'grid', gap: 12, padding: 16, border: '1px solid #ddd', borderRadius: 8, marginTop: 16 }}>
-      <strong>Ações da prova (PDF / correção)</strong>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => open(`/api/exams/${examId}/pdf`)}>Gerar PDF da prova</button>
-        <button type="button" onClick={() => open(`/api/exams/${examId}/answer-key`)}>Gerar gabarito</button>
-        <button type="button" onClick={() => open(`/api/exams/${examId}/pdf?version=A&seed=101`)}>Versão A (embaralhada)</button>
-        <button type="button" onClick={() => open(`/api/exams/${examId}/pdf?version=B&seed=202`)}>Versão B (embaralhada)</button>
+    <>
+      <Card
+        title="Ações da prova (PDF / correção)"
+        actions={
+          <>
+            <Button el="anchor" url={`/api/exams/${examId}/pdf`} newTab buttonStyle="secondary" size="small" margin={false}>
+              Gerar PDF da prova
+            </Button>{' '}
+            <Button el="anchor" url={`/api/exams/${examId}/answer-key`} newTab buttonStyle="secondary" size="small" margin={false}>
+              Gerar gabarito
+            </Button>{' '}
+            <Button el="anchor" url={`/api/exams/${examId}/pdf?version=A&seed=101`} newTab buttonStyle="secondary" size="small" margin={false}>
+              Versão A (embaralhada)
+            </Button>{' '}
+            <Button el="anchor" url={`/api/exams/${examId}/pdf?version=B&seed=202`} newTab buttonStyle="secondary" size="small" margin={false}>
+              Versão B (embaralhada)
+            </Button>
+          </>
+        }
+      />
+
+      <div className="render-fields">
+        <TextInput
+          label="ID do aluno (para consolidar no diário)"
+          path="studentId"
+          placeholder="ID do aluno"
+          value={studentId}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStudentId(e.target.value)}
+        />
+        <TextInput
+          label="Nota discursiva manual"
+          path="essayScore"
+          value={essayScore}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEssayScore(e.target.value)}
+          description="Calcula objetivas automaticamente pelo gabarito marcado nas questões e soma a nota discursiva manual."
+        />
       </div>
 
-      <div style={{ display: 'grid', gap: 8, maxWidth: 420 }}>
-        <label>
-          ID do aluno (para consolidar no diário)
-          <input value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="ID do aluno" style={{ width: '100%' }} />
-        </label>
-        <label>
-          Nota discursiva manual
-          <input type="number" step="0.1" value={essayScore} onChange={(e) => setEssayScore(e.target.value)} style={{ width: '100%' }} />
-        </label>
-        <button type="button" onClick={consolidate} disabled={loading || !studentId}>
-          {loading ? 'Consolidando...' : 'Consolidar nota no diário (confirmação)'}
-        </button>
-        <small>Calcula objetivas automaticamente pelo gabarito marcado nas questões e soma a nota discursiva manual.</small>
-      </div>
+      <Button buttonStyle="primary" size="small" onClick={consolidate} disabled={loading || !studentId}>
+        {loading ? <Spinner loadingText="Consolidando..." size="sm" /> : 'Consolidar nota no diário (confirmação)'}
+      </Button>
 
-      {error && <div style={{ color: '#b42318' }}>{error}</div>}
+      {error && <Banner type="error">{error}</Banner>}
       {result && (
-        <pre style={{ whiteSpace: 'pre-wrap', background: '#f8f8f8', padding: 12, borderRadius: 6 }}>
-{JSON.stringify(result, null, 2)}
-        </pre>
+        <Banner type="success">
+          {result.message || 'Nota consolidada no diário com sucesso.'}
+          {result.result && (
+            <FieldDescription
+              path="consolidation-result"
+              description={`Objetivas: ${result.result.objectiveCorrect ?? 0}/${result.result.objectiveTotal ?? 0} · Nota sugerida: ${result.result.suggestedScore ?? 0}`}
+            />
+          )}
+        </Banner>
       )}
-    </div>
+    </>
   )
 }
