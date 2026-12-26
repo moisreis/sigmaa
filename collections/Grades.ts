@@ -1,9 +1,10 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin, relId } from '../lib/access'
-import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk'
-import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
-import { toDateOnly } from '@@/domains/shared/kernel/date-only'
-import { recordGradeChange } from '@@/domains/diary/application/record-grade-attendance-change'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
+import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk-use-case'
+import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open-use-case'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only-kernel'
+import { recordGradeChange } from '@@/domains/diary/application/record-grade-attendance-change-use-case'
 
 const teacherPath = 'assessment.teachingAssignment.teacher'
 

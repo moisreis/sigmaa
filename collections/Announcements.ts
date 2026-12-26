@@ -1,7 +1,7 @@
 import { APIError, type Access, type CollectionConfig } from 'payload'
-import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policies'
-import { relId } from '@@/domains/shared/kernel/relation-id'
-import { getAnnouncementReadScope } from '@@/domains/communication/infrastructure/announcement-scope'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
+import { getAnnouncementReadScope } from '@@/domains/communication/infrastructure/announcement-scope-repository'
 
 const canPublish: Access = ({ req: { user } }) => {
   const u = getUser(user)

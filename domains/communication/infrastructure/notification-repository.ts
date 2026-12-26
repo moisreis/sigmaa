@@ -1,7 +1,6 @@
-import 'server-only'
 import type { PayloadRequest } from 'payload'
-import { relId } from '@@/domains/shared/kernel/relation-id'
-import type { NotificationContent } from '../domain/notification-content'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
+import type { NotificationContent } from '../domain/notification-content-domain'
 
 /**
  * @summary

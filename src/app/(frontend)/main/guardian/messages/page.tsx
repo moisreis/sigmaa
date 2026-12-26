@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
-import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
-import { relId } from '@@/lib/access'
+import { requirePortalUser } from '@@/domains/identity/application/auth-action'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 import MessageForm from './message-form'
 
 export default async function GuardianMessagesPage() {

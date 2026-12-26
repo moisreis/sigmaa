@@ -1,8 +1,8 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { generateExamPdf } from '@@/domains/assessment/application/generate-exam-pdf'
-import { getUser } from '@@/domains/shared/authorization/access-policies'
+import { generateExamPdf } from '@@/domains/assessment/application/generate-exam-pdf-use-case'
+import { getUser } from '@@/domains/shared/authorization/access-policy'
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

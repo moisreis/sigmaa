@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '../lib/access'
+import { isAdmin } from '@@/domains/shared/authorization/access-policy'
 
 export const AcademicPeriods: CollectionConfig = {
   slug: 'academic-periods',

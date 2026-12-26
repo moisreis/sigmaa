@@ -1,8 +1,8 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { getUser } from '@@/domains/shared/authorization/access-policies'
-import { consolidateExamGrade } from '@@/domains/assessment/application/consolidate-exam-grade'
+import { getUser } from '@@/domains/shared/authorization/access-policy'
+import { consolidateExamGrade } from '@@/domains/assessment/application/consolidate-exam-grade-use-case'
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

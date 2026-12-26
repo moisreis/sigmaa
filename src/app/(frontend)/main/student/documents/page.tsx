@@ -1,4 +1,4 @@
-import { requireStudent } from '@@/domains/identity/application/auth-actions'
+import { requireStudent } from '@@/domains/identity/application/auth-action'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
 import Heading from '@@/components/modules/heading'

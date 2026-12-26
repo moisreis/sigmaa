@@ -1,6 +1,5 @@
-import 'server-only'
 import type { Payload, PayloadRequest } from 'payload'
-import type { AcademicPeriodLike } from '../domain/academic-period'
+import type { AcademicPeriodLike } from '../domain/academic-period-domain'
 
 /**
  * @summary

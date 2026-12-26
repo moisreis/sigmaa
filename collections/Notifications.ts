@@ -1,5 +1,5 @@
 import type { CollectionConfig, Where } from 'payload'
-import { getUser, isAdmin } from '../lib/access'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
 
 export const Notifications: CollectionConfig = {
   slug: 'notifications',

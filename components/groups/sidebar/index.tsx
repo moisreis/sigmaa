@@ -1,4 +1,4 @@
-import { getCurrentUser } from '@@/domains/identity/application/auth-actions'
+import { getCurrentUser } from '@@/domains/identity/application/auth-action'
 import SidebarNav from './sidebar-nav'
 
 /**

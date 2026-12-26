@@ -1,11 +1,11 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policies'
-import { relId } from '@@/domains/shared/kernel/relation-id'
-import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk'
-import { notifyGuardiansOfAbsence } from '@@/domains/communication/application/notify-absence'
-import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
-import { toDateOnly } from '@@/domains/shared/kernel/date-only'
-import { recordAttendanceChange } from '@@/domains/diary/application/record-grade-attendance-change'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
+import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk-use-case'
+import { notifyGuardiansOfAbsence } from '@@/domains/communication/application/notify-absence-use-case'
+import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open-use-case'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only-kernel'
+import { recordAttendanceChange } from '@@/domains/diary/application/record-grade-attendance-change-use-case'
 
 const read: Access = ({ req: { user } }) => {
   const u = getUser(user)

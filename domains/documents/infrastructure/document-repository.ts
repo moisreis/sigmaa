@@ -1,10 +1,9 @@
-import 'server-only'
 import type { Payload } from 'payload'
-import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings'
-import { calculateAverage } from '@@/domains/governance/domain/average-rule'
+import { getAcademicSettings } from '@@/domains/governance/application/get-academic-settings-use-case'
+import { calculateAverage } from '@@/domains/governance/domain/average-rule-domain'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
-import { round1 } from '@@/domains/shared/kernel/rounding'
-import type { GradeRecord, SubjectAcademicRow } from '../domain/academic-record'
+import { round1 } from '@@/domains/shared/kernel/rounding-kernel'
+import type { GradeRecord, SubjectAcademicRow } from '../domain/academic-record-domain'
 
 export type StudentAcademicData = {
   student: Record<string, any>

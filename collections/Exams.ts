@@ -1,5 +1,5 @@
 import type { Access, CollectionConfig } from 'payload'
-import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
 import { isAdmin } from './Users'
 
 const isStaff: Access = ({ req: { user } }) =>

@@ -1,14 +1,14 @@
 import type { CollectionConfig, Where } from 'payload'
-import { resolveUserRegistrationPrefix } from '@@/domains/identity/infrastructure/registration-number-prefixes'
-import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
-import { getUser, isAdmin } from '../lib/access'
+import { resolveUserRegistrationPrefix } from '@@/domains/identity/infrastructure/registration-number-prefix-adapter'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
 
 const requiredForStudent =
   (message: string) =>
   (value: unknown, { siblingData }: { siblingData?: { role?: string } }) =>
     siblingData?.role === 'student' && !value ? message : true
 
-export { isAdmin } from '../lib/access'
+export { isAdmin } from '@@/domains/shared/authorization/access-policy'
 
 export const Users: CollectionConfig = {
   slug: 'users',

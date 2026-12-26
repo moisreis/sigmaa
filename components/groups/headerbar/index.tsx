@@ -2,8 +2,8 @@ import { Bell, MenuSquareIcon } from '@hugeicons/core-free-icons'
 import UserMenu from '@@/components/groups/user-menu'
 import Button from '@@/components/modules/button'
 import Heading from '@@/components/modules/heading'
-import { getHeaderUser } from '@@/domains/identity/application/get-header-user'
-import { getProfileHref } from '@@/domains/identity/application/get-profile-href'
+import { getHeaderUser } from '@@/domains/identity/application/get-header-user-use-case'
+import { getProfileHref } from '@@/domains/identity/domain/profile-href-domain'
 import s from './headerbar.module.scss'
 
 /**

@@ -4,8 +4,8 @@ import configPromise from '@payload-config'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
-import { requireStudent } from '@@/domains/identity/application/auth-actions'
-import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
+import { requireStudent } from '@@/domains/identity/application/auth-action'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries-use-case'
 
 type PageProps = {
   params: Promise<{ id: string }>

@@ -1,6 +1,6 @@
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import { APIError, type Access, type CollectionConfig } from 'payload'
-import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
 import { isAdmin } from './Users'
 
 const getRole = (user: unknown): string | undefined =>

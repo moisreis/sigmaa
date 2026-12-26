@@ -12,14 +12,14 @@ import { ChartArea, ChartBar } from '@@/components/modules/chart'
 import Heading from '@@/components/modules/heading'
 import ListCard from '@@/components/modules/list-card'
 import Link from 'next/link'
-import { requireStudent } from '@@/domains/identity/application/auth-actions'
+import { requireStudent } from '@@/domains/identity/application/auth-action'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { calculateCrm } from '@@/domains/diary/application/calculate-class-crm'
-import { getAverageAttendance } from '@@/domains/diary/application/get-attendance-summary'
+import { calculateCrm } from '@@/domains/diary/application/calculate-class-crm-use-case'
+import { getAverageAttendance } from '@@/domains/diary/application/get-attendance-summary-use-case'
 import type { SchoolClass, User } from '@@/payload-types'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
-import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries-use-case'
 
 export const metadata: Metadata = {
   title: 'Meu Painel',

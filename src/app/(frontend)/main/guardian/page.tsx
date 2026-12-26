@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
+import { requirePortalUser } from '@@/domains/identity/application/auth-action'
 import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'

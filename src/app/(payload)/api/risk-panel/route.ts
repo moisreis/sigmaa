@@ -1,8 +1,8 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { getUser } from '@@/domains/shared/authorization/access-policies'
-import { getRiskPanel } from '@@/domains/performance/application/get-risk-panel'
+import { getUser } from '@@/domains/shared/authorization/access-policy'
+import { getRiskPanel } from '@@/domains/performance/application/get-risk-panel-use-case'
 
 export async function GET(req: Request) {
   const payload = await getPayload({ config: configPromise })

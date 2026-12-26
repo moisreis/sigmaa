@@ -6,7 +6,7 @@ import Button from '@@/components/modules/button'
 import Form from '@@/components/modules/form'
 import Input from '@@/components/modules/input'
 import Container from '@@/components/sections/container'
-import { sendGuardianMessageAction, type MessageState } from '@@/domains/communication/application/send-guardian-message'
+import { sendGuardianMessageAction, type MessageState } from '@@/domains/communication/application/send-guardian-message-action'
 
 function Submit() {
   const { pending } = useFormStatus()

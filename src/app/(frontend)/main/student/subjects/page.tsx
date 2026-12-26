@@ -5,10 +5,10 @@ import StatCard from '@@/components/modules/stat-card'
 import { ChartBar } from '@@/components/modules/chart'
 import Button from '@@/components/modules/button'
 import Container from '@@/components/sections/container'
-import { requireStudent } from '@@/domains/identity/application/auth-actions'
+import { requireStudent } from '@@/domains/identity/application/auth-action'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries-use-case'
 
 function formatDateLabel(value?: string | null) {
   if (!value) return 'Avaliação'

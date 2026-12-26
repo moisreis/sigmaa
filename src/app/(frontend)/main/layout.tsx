@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Container from '@@/components/sections/container'
 import HeaderBar from '@@/components/groups/headerbar'
 import AppSidebar from '@@/components/groups/sidebar'
-import { getCurrentUser } from '@@/domains/identity/application/auth-actions'
+import { getCurrentUser } from '@@/domains/identity/application/auth-action'
 
 export default async function MainLayout({
   children,

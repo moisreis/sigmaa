@@ -1,6 +1,5 @@
-import 'server-only'
 import type { Payload, PayloadRequest } from 'payload'
-import type { RiskCriterion } from '../domain/risk-policy'
+import type { RiskCriterion } from '../domain/risk-policy-domain'
 
 /**
  * @summary

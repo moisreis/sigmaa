@@ -1,6 +1,5 @@
-import 'server-only'
 import type { Payload, PayloadRequest } from 'payload'
-import { relId } from '@@/domains/shared/kernel/relation-id'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 
 /**
  * @summary

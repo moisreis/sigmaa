@@ -8,7 +8,7 @@ import Form from '@@/components/modules/form'
 import Input from '@@/components/modules/input'
 import PasswordInput from '@@/components/modules/password-input'
 import Container from '@@/components/sections/container'
-import { loginPortalAction, type SignInState } from '@@/domains/identity/application/auth-actions'
+import { loginPortalAction, type SignInState } from '@@/domains/identity/application/auth-action'
 
 const initialState: SignInState = {}
 

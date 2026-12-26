@@ -1,8 +1,9 @@
 import { APIError, type CollectionConfig, type Where } from 'payload'
-import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field'
-import { getUser, isAdmin, relId } from '../lib/access'
-import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open'
-import { toDateOnly } from '@@/domains/shared/kernel/date-only'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
+import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open-use-case'
+import { toDateOnly } from '@@/domains/shared/kernel/date-only-kernel'
 
 export const Assessments: CollectionConfig = {
   slug: 'assessments',

@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin, relId } from '../lib/access'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 
 export const Enrollments: CollectionConfig = {
   slug: 'enrollments',

@@ -1,6 +1,6 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policies'
-import { notifyGuardiansOfConfirmedRisk } from '@@/domains/communication/application/notify-confirmed-risk'
+import { getUser, isAdmin } from '@@/domains/shared/authorization/access-policy'
+import { notifyGuardiansOfConfirmedRisk } from '@@/domains/communication/application/notify-confirmed-risk-use-case'
 
 const read: Access = ({ req: { user } }) => {
   const u = getUser(user)

@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
-import { requireStudent } from '@@/domains/identity/application/auth-actions'
+import { requireStudent } from '@@/domains/identity/application/auth-action'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
 
 export default async function StudentAnnouncementsPage() {

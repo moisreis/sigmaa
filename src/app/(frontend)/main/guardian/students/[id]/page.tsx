@@ -1,12 +1,12 @@
 import { notFound, redirect } from 'next/navigation'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { requirePortalUser } from '@@/domains/identity/application/auth-actions'
+import { requirePortalUser } from '@@/domains/identity/application/auth-action'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
 import Heading from '@@/components/modules/heading'
-import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries'
-import { relId } from '@@/lib/access'
+import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries-use-case'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 import type { User } from '@@/payload-types'
 
 type PageProps = { params: Promise<{ id: string }> }

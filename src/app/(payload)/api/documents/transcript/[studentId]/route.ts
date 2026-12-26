@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextResponse } from 'next/server'
-import { issueTranscript } from '@@/domains/documents/application/issue-transcript'
+import { issueTranscript } from '@@/domains/documents/application/issue-transcript-use-case'
 
 export async function GET(req: Request, { params }: { params: Promise<{ studentId: string }> }) {
   const { studentId } = await params
