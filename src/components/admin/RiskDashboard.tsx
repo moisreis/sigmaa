@@ -6,7 +6,6 @@ import type { Column } from 'payload'
 import type { RiskPanelData } from '@@/domains/performance/application/get-risk-panel-use-case'
 import type {
   ClassAlertSummary,
-  RaceAggregate,
   RecentAlertSummary,
 } from '@@/domains/performance/domain/risk-panel-aggregates-domain'
 
@@ -39,7 +38,6 @@ export default function RiskDashboard() {
   const panel = data as Partial<RiskPanelData> & { error?: string }
   const classes = Array.isArray(panel.classes) ? panel.classes : []
   const recentAlerts = Array.isArray(panel.recentAlerts) ? panel.recentAlerts : []
-  const raceSummary = Array.isArray(panel.raceSummary) ? panel.raceSummary : []
 
   if (isLoading) return <Spinner loadingText="Carregando painel de risco..." />
   if (isError || panel.error) {
@@ -78,13 +76,6 @@ export default function RiskDashboard() {
               {a.status}
             </Pill>,
           ],
-        )}
-
-      {raceSummary.length > 0 &&
-        buildTable<RaceAggregate>(
-          ['Raça/cor', 'Alunos', 'Com alerta aberto/confirmado', '% em risco'],
-          raceSummary,
-          (r) => [r.raceColor, r.students, r.withOpenOrConfirmedAlert, `${r.percentAtRisk}%`],
         )}
     </>
   )
