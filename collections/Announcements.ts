@@ -58,7 +58,7 @@ export const Announcements: CollectionConfig = {
       label: 'Publicado em',
       type: 'date',
       defaultValue: () => new Date().toISOString(),
-      admin: { description: 'Data/hora de publicação.' },
+      admin: { description: 'Data e hora de publicação.' },
     },
     {
       name: 'author',

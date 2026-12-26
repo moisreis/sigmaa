@@ -30,7 +30,7 @@ export const Institutions: CollectionConfig = {
           label: 'Logotipo',
           type: 'upload',
           relationTo: 'media',
-          admin: { description: 'Logotipo da instituição (usado em documentos e relatórios).' },
+          admin: { description: 'Logotipo da instituição, usado em documentos e relatórios.' },
         },
         {
           name: 'cnpj',
@@ -38,7 +38,7 @@ export const Institutions: CollectionConfig = {
           type: 'text',
           admin: {
             placeholder: '00.000.000/0000-00',
-            description: 'Informe o CNPJ (14 dígitos).',
+            description: 'Informe o CNPJ com 14 dígitos.',
           },
         },
       ],
@@ -51,7 +51,7 @@ export const Institutions: CollectionConfig = {
           name: 'state',
           label: 'Estado',
           type: 'text',
-          admin: { placeholder: 'UF', description: 'Sigla do estado (UF).' },
+          admin: { placeholder: 'UF', description: 'Sigla da Unidade Federativa.' },
         },
         {
           name: 'city',
@@ -63,7 +63,7 @@ export const Institutions: CollectionConfig = {
           name: 'street',
           label: 'Logradouro',
           type: 'text',
-          admin: { placeholder: 'Nome da rua/avenida' },
+          admin: { placeholder: 'Nome da rua ou avenida' },
         },
         {
           name: 'number',
@@ -116,7 +116,7 @@ export const Institutions: CollectionConfig = {
           type: 'textarea',
           admin: {
             placeholder: 'Ex.: Secretaria Acadêmica',
-            description: 'Texto complementar exibido no cabeçalho dos documentos (opcional).',
+            description: 'Texto complementar opcional exibido no cabeçalho dos documentos.',
           },
         },
         {
@@ -125,7 +125,7 @@ export const Institutions: CollectionConfig = {
           type: 'textarea',
           admin: {
             placeholder: 'Ex.: Documento emitido pelo SIGMAA',
-            description: 'Texto exibido no rodapé dos documentos (opcional).',
+            description: 'Texto opcional exibido no rodapé dos documentos.',
           },
         },
       ],
@@ -152,7 +152,7 @@ export const Institutions: CollectionConfig = {
           ],
           admin: {
             description:
-              'Define como a média do aluno é calculada nas avaliações do período/disciplina.',
+              'Define como a média do aluno é calculada nas avaliações do período e da disciplina.',
           },
         },
         {
@@ -163,17 +163,17 @@ export const Institutions: CollectionConfig = {
           defaultValue: 6,
           min: 0,
           max: 10,
-          admin: { placeholder: 'Ex.: 6', description: 'Média mínima para aprovação (usada em cálculos e alertas).' },
+          admin: { placeholder: 'Ex.: 6', description: 'Média mínima para aprovação, usada em cálculos e alertas.' },
         },
         {
           name: 'maxAbsence',
-          label: 'Faltas máximas (%)',
+          label: 'Percentual máximo de faltas',
           type: 'number',
           required: true,
           defaultValue: 25,
           min: 0,
           max: 100,
-          admin: { placeholder: 'Ex.: 25', description: 'Percentual máximo de faltas permitido (usado em alertas).' },
+          admin: { placeholder: 'Ex.: 25', description: 'Percentual máximo de faltas permitido, usado em alertas.' },
         },
       ],
     },

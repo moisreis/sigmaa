@@ -122,7 +122,7 @@ export default function ExamActions() {
         <DrawerContentContainer>
           <div className="render-fields">
             <TextInput
-              label="ID do aluno (para consolidar no diário)"
+              label="ID do aluno para consolidar no diário"
               path="studentId"
               placeholder="ID do aluno"
               value={studentId}
@@ -133,12 +133,12 @@ export default function ExamActions() {
               path="essayScore"
               value={essayScore}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEssayScore(e.target.value)}
-              description="Calcula objetivas automaticamente pelo gabarito marcado nas questões e soma a nota discursiva manual."
+              description="Calcula as questões objetivas automaticamente pelo gabarito marcado nas questões e soma a nota discursiva manual."
             />
           </div>
 
           <Button buttonStyle="primary" size="small" onClick={consolidate} disabled={loading || !studentId}>
-            {loading ? <Spinner loadingText="Consolidando..." size="sm" /> : 'Consolidar nota (confirmação)'}
+            {loading ? <Spinner loadingText="Consolidando..." size="sm" /> : 'Confirmar e consolidar nota no diário'}
           </Button>
 
           {error && <Banner type="error">{error}</Banner>}
@@ -148,7 +148,7 @@ export default function ExamActions() {
               {result.result && (
                 <FieldDescription
                   path="consolidation-result"
-                  description={`Objetivas: ${result.result.objectiveCorrect ?? 0}/${result.result.objectiveTotal ?? 0} · Nota sugerida: ${result.result.suggestedScore ?? 0}`}
+                  description={`Questões objetivas corretas: ${result.result.objectiveCorrect ?? 0} de ${result.result.objectiveTotal ?? 0}. Nota sugerida: ${result.result.suggestedScore ?? 0}.`}
                 />
               )}
             </Banner>

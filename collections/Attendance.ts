@@ -55,7 +55,7 @@ export const Attendance: CollectionConfig = {
       type: 'relationship',
       relationTo: 'teaching-assignments',
       required: true,
-      admin: { description: 'Atribuição (turma, disciplina e professor) da aula.' },
+      admin: { description: 'Atribuição da aula à turma, à disciplina e ao professor.' },
     },
     {
       name: 'student',

@@ -193,7 +193,7 @@ export interface Announcement {
    */
   class: string | SchoolClass;
   /**
-   * Data/hora de publicação.
+   * Data e hora de publicação.
    */
   publishedAt?: string | null;
   author?: (string | null) | User;
@@ -211,7 +211,7 @@ export interface SchoolClass {
    */
   registrationNumber?: string | null;
   /**
-   * Identificação da turma (letra ou nome).
+   * Identificação da turma por letra ou nome.
    */
   name: string;
   /**
@@ -269,7 +269,7 @@ export interface User {
    */
   socialName?: string | null;
   /**
-   * Autodeclaração de raça/cor.
+   * Autodeclaração de raça ou cor.
    */
   raceColor?: ('branca' | 'preta' | 'parda' | 'amarela' | 'indigena' | 'nao_declarada') | null;
   /**
@@ -277,12 +277,12 @@ export interface User {
    */
   guardians?: (string | User)[] | null;
   /**
-   * Turma atual do aluno (sincronizada pela matrícula ativa; histórico em Matrículas).
+   * Turma atual do aluno, sincronizada pela matrícula ativa. O histórico fica em Matrículas.
    */
   schoolClass?: (string | null) | SchoolClass;
   city?: string | null;
   /**
-   * Sigla do estado (UF).
+   * Sigla da Unidade Federativa.
    */
   state?: string | null;
   street?: string | null;
@@ -341,7 +341,7 @@ export interface Media {
 export interface Attendance {
   id: string;
   /**
-   * Atribuição (turma, disciplina e professor) da aula.
+   * Atribuição da aula à turma, à disciplina e ao professor.
    */
   teachingAssignment: string | TeachingAssignment;
   /**
@@ -417,7 +417,7 @@ export interface Assessment {
    */
   registrationNumber?: string | null;
   /**
-   * Atribuição (turma, disciplina e professor) da avaliação.
+   * Atribuição da avaliação à turma, à disciplina e ao professor.
    */
   teachingAssignment: string | TeachingAssignment;
   /**
@@ -440,7 +440,7 @@ export interface Assessment {
   createdAt: string;
 }
 /**
- * Histórico de alterações em registros acadêmicos (notas e frequência).
+ * Histórico de alterações em registros acadêmicos de notas e frequência.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs".
@@ -504,7 +504,7 @@ export interface AuditLog {
   createdAt: string;
 }
 /**
- * Histórico de matrículas do aluno por turma/ano letivo.
+ * Histórico de matrículas do aluno por turma e ano letivo.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "enrollments".
@@ -532,11 +532,11 @@ export interface Enrollment {
    */
   startDate?: string | null;
   /**
-   * Data de encerramento/transferência/cancelamento.
+   * Data de encerramento, transferência ou cancelamento.
    */
   endDate?: string | null;
   /**
-   * Informações adicionais (opcional).
+   * Informações adicionais opcionais.
    */
   notes?: string | null;
   updatedAt: string;
@@ -557,7 +557,7 @@ export interface Exam {
    */
   title: string;
   /**
-   * Avaliação vinculada a esta prova (opcional).
+   * Avaliação opcional vinculada a esta prova.
    */
   assessment?: (string | null) | Assessment;
   /**
@@ -611,7 +611,7 @@ export interface Question {
    */
   type: 'objective' | 'essay';
   /**
-   * Assunto ou tema da questão (opcional).
+   * Assunto ou tema opcional da questão.
    */
   topic?: string | null;
   /**
@@ -709,15 +709,15 @@ export interface Institution {
    */
   acronym: string;
   /**
-   * Logotipo da instituição (usado em documentos e relatórios).
+   * Logotipo da instituição, usado em documentos e relatórios.
    */
   logo?: (string | null) | Media;
   /**
-   * Informe o CNPJ (14 dígitos).
+   * Informe o CNPJ com 14 dígitos.
    */
   cnpj?: string | null;
   /**
-   * Sigla do estado (UF).
+   * Sigla da Unidade Federativa.
    */
   state?: string | null;
   city?: string | null;
@@ -740,23 +740,23 @@ export interface Institution {
    */
   secondaryColor?: string | null;
   /**
-   * Texto complementar exibido no cabeçalho dos documentos (opcional).
+   * Texto complementar opcional exibido no cabeçalho dos documentos.
    */
   documentHeader?: string | null;
   /**
-   * Texto exibido no rodapé dos documentos (opcional).
+   * Texto opcional exibido no rodapé dos documentos.
    */
   documentFooter?: string | null;
   /**
-   * Define como a média do aluno é calculada nas avaliações do período/disciplina.
+   * Define como a média do aluno é calculada nas avaliações do período e da disciplina.
    */
   averageCalculationRule: 'weighted_by_assessment_weight' | 'simple_arithmetic';
   /**
-   * Média mínima para aprovação (usada em cálculos e alertas).
+   * Média mínima para aprovação, usada em cálculos e alertas.
    */
   minAverage: number;
   /**
-   * Percentual máximo de faltas permitido (usado em alertas).
+   * Percentual máximo de faltas permitido, usado em alertas.
    */
   maxAbsence: number;
   updatedAt: string;
@@ -795,7 +795,7 @@ export interface Notification {
   createdAt: string;
 }
 /**
- * Alertas gerados por média/frequência abaixo do limite. Dados sensíveis não são usados como critério.
+ * Alertas gerados por média ou frequência abaixo do limite. Dados sensíveis não são usados como critério.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "risk-alerts".
@@ -807,15 +807,15 @@ export interface RiskAlert {
    */
   student: string | User;
   /**
-   * Atribuição (turma/disciplina) em que o risco foi identificado.
+   * Atribuição de turma e disciplina em que o risco foi identificado.
    */
   teachingAssignment: string | TeachingAssignment;
   /**
-   * Critério que gerou o alerta de risco (somente média/frequência).
+   * Critério que gerou o alerta de risco, limitado a média ou frequência.
    */
   criterion: 'average' | 'absence';
   /**
-   * Valor observado para o critério (média ou % de faltas).
+   * Valor observado para o critério: média ou percentual de faltas.
    */
   observed: number;
   /**

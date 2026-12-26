@@ -35,7 +35,7 @@ export const RiskAlerts: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     defaultColumns: ['student', 'teachingAssignment', 'criterion', 'observed', 'status', 'updatedAt'],
-    description: 'Alertas gerados por média/frequência abaixo do limite. Dados sensíveis não são usados como critério.',
+    description: 'Alertas gerados por média ou frequência abaixo do limite. Dados sensíveis não são usados como critério.',
   },
   access: { read, create: isAdmin, update, delete: isAdmin },
   indexes: [{ fields: ['student', 'teachingAssignment', 'criterion'], unique: true }],
@@ -54,7 +54,7 @@ export const RiskAlerts: CollectionConfig = {
       type: 'relationship',
       relationTo: 'teaching-assignments',
       required: true,
-      admin: { description: 'Atribuição (turma/disciplina) em que o risco foi identificado.', readOnly: true },
+      admin: { description: 'Atribuição de turma e disciplina em que o risco foi identificado.', readOnly: true },
     },
     {
       name: 'criterion',
@@ -65,14 +65,14 @@ export const RiskAlerts: CollectionConfig = {
         { label: 'Média', value: 'average' },
         { label: 'Faltas', value: 'absence' },
       ],
-      admin: { description: 'Critério que gerou o alerta de risco (somente média/frequência).', readOnly: true },
+      admin: { description: 'Critério que gerou o alerta de risco, limitado a média ou frequência.', readOnly: true },
     },
     {
       name: 'observed',
       label: 'Valor observado',
       type: 'number',
       required: true,
-      admin: { placeholder: 'Ex.: 4.5', description: 'Valor observado para o critério (média ou % de faltas).', readOnly: true },
+      admin: { placeholder: 'Ex.: 4.5', description: 'Valor observado para o critério: média ou percentual de faltas.', readOnly: true },
     },
     {
       name: 'status',

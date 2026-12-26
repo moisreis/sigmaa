@@ -61,7 +61,7 @@ export const Questions: CollectionConfig = {
       name: 'topic',
       label: 'Assunto',
       type: 'text',
-      admin: { placeholder: 'Ex.: Frações', description: 'Assunto ou tema da questão (opcional).' },
+      admin: { placeholder: 'Ex.: Frações', description: 'Assunto ou tema opcional da questão.' },
     },
     {
       name: 'difficulty',
@@ -99,7 +99,7 @@ export const Questions: CollectionConfig = {
         },
         {
           name: 'isCorrect',
-          label: 'Correta (gabarito)',
+          label: 'Alternativa correta do gabarito',
           type: 'checkbox',
           defaultValue: false,
           admin: { description: 'Marque se esta for a alternativa correta.' },

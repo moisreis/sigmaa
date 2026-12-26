@@ -47,7 +47,7 @@ export const TeachingAssignments: CollectionConfig = {
     },
     {
       name: 'workload',
-      label: 'Carga horária (h)',
+      label: 'Carga horária em horas',
       type: 'number',
       required: true,
       defaultValue: 80,

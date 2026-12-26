@@ -43,7 +43,7 @@ export const Exams: CollectionConfig = {
       type: 'relationship',
       relationTo: 'assessments',
       unique: true,
-      admin: { description: 'Avaliação vinculada a esta prova (opcional).' },
+      admin: { description: 'Avaliação opcional vinculada a esta prova.' },
     },
     {
       name: 'instructions',

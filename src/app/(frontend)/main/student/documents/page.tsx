@@ -7,8 +7,8 @@ export default async function StudentDocumentsPage() {
   const user = await requireStudent()
   const id = String(user.id)
   const items = [
-    { title: 'Boletim escolar', href: `/api/documents/report-card/${id}`, desc: 'Notas, médias e frequência por disciplina/período.' },
-    { title: 'Declaração de matrícula', href: `/api/documents/enrollment-declaration/${id}`, desc: 'Declaração de vínculo/matrícula atual.' },
+    { title: 'Boletim escolar', href: `/api/documents/report-card/${id}`, desc: 'Notas, médias e frequência por disciplina e período.' },
+    { title: 'Declaração de matrícula', href: `/api/documents/enrollment-declaration/${id}`, desc: 'Declaração de vínculo e matrícula atuais.' },
     { title: 'Histórico escolar', href: `/api/documents/transcript/${id}`, desc: 'Histórico de matrículas e resultados consolidados.' },
   ]
 

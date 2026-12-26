@@ -31,7 +31,7 @@ export const Messages: CollectionConfig = {
   fields: [
     { name: 'from', label: 'De', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true } },
     { name: 'to', label: 'Para', type: 'relationship', relationTo: 'users', required: true },
-    { name: 'student', label: 'Aluno (contexto)', type: 'relationship', relationTo: 'users', filterOptions: { role: { equals: 'student' } } },
+    { name: 'student', label: 'Aluno de referência', type: 'relationship', relationTo: 'users', filterOptions: { role: { equals: 'student' } } },
     { name: 'subject', label: 'Assunto', type: 'text', required: true },
     { name: 'body', label: 'Mensagem', type: 'textarea', required: true },
     { name: 'read', label: 'Lida', type: 'checkbox', defaultValue: false },

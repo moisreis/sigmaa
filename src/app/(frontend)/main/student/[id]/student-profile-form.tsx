@@ -121,7 +121,7 @@ export default function StudentProfileForm({ studentId, initial }: Props) {
               helperText="Esta informação é controlada pela administração e não pode ser editada."
             />
             <Input
-              label="Raça/cor"
+              label="Raça ou cor"
               size="compact"
               type="text"
               defaultValue={initial.raceColor}

@@ -43,7 +43,7 @@ export const SchoolClasses: CollectionConfig = {
       label: 'Turma',
       type: 'text',
       required: true,
-      admin: { placeholder: 'Ex.: A', description: 'Identificação da turma (letra ou nome).' },
+      admin: { placeholder: 'Ex.: A', description: 'Identificação da turma por letra ou nome.' },
     },
     {
       name: 'educationLevel',
@@ -55,7 +55,7 @@ export const SchoolClasses: CollectionConfig = {
     },
     {
       name: 'gradeLevel',
-      label: 'Ano / série',
+      label: 'Ano ou série',
       type: 'select',
       required: true,
       options: gradeOptions,

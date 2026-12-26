@@ -8,7 +8,7 @@ export const AuditLogs: CollectionConfig = {
     hideAPIURL: true,
     useAsTitle: 'documentId',
     defaultColumns: ['collection', 'action', 'documentId', 'changedBy', 'changedAt'],
-    description: 'Histórico de alterações em registros acadêmicos (notas e frequência).',
+    description: 'Histórico de alterações em registros acadêmicos de notas e frequência.',
   },
   access: {
     read: ({ req: { user } }) => {

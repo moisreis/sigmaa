@@ -17,6 +17,12 @@ const statusStyle: Record<string, PillStyle> = {
   open: 'warning',
 }
 
+const statusLabel: Record<string, string> = {
+  confirmed: 'Confirmado',
+  dismissed: 'Descartado',
+  open: 'Aberto',
+}
+
 function buildTable<T>(
   headings: string[],
   rows: T[],
@@ -48,7 +54,7 @@ export default function RiskDashboard() {
     <>
       {classes.length > 0 &&
         buildTable<ClassAlertSummary>(
-          ['Turma', 'Total', 'Abertos', 'Confirmados', 'Descartados', 'Média', 'Faltas', 'Disciplinas'],
+          ['Turma', 'Total de alertas', 'Alertas abertos', 'Alertas confirmados', 'Alertas descartados', 'Alertas por média', 'Alertas por faltas', 'Disciplinas'],
           classes,
           (c) => [
             c.className,
@@ -73,7 +79,7 @@ export default function RiskDashboard() {
             a.criterion === 'average' ? 'Média' : 'Faltas',
             a.observed,
             <Pill key={a.id} pillStyle={statusStyle[a.status] || 'light'}>
-              {a.status}
+              {statusLabel[a.status] || a.status}
             </Pill>,
           ],
         )}

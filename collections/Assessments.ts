@@ -35,7 +35,7 @@ export const Assessments: CollectionConfig = {
       type: 'relationship',
       relationTo: 'teaching-assignments',
       required: true,
-      admin: { description: 'Atribuição (turma, disciplina e professor) da avaliação.' },
+      admin: { description: 'Atribuição da avaliação à turma, à disciplina e ao professor.' },
     },
     {
       name: 'title',

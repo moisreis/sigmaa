@@ -126,11 +126,11 @@ export const Users: CollectionConfig = {
           name: 'socialName',
           label: 'Nome social',
           type: 'text',
-          admin: { placeholder: 'Nome social (opcional)', description: 'Nome social, se houver.' },
+          admin: { placeholder: 'Nome social, se houver', description: 'Nome social, se houver.' },
         },
         {
           name: 'raceColor',
-          label: 'Raça/cor',
+          label: 'Raça ou cor',
           type: 'select',
           defaultValue: 'nao_declarada',
           options: [
@@ -141,7 +141,7 @@ export const Users: CollectionConfig = {
             { label: 'Indígena', value: 'indigena' },
             { label: 'Não declarada', value: 'nao_declarada' },
           ],
-          admin: { description: 'Autodeclaração de raça/cor.' },
+          admin: { description: 'Autodeclaração de raça ou cor.' },
         },
         {
           name: 'guardians',
@@ -157,7 +157,7 @@ export const Users: CollectionConfig = {
           label: 'Turma atual',
           type: 'relationship',
           relationTo: 'school-classes',
-          admin: { description: 'Turma atual do aluno (sincronizada pela matrícula ativa; histórico em Matrículas).' },
+          admin: { description: 'Turma atual do aluno, sincronizada pela matrícula ativa. O histórico fica em Matrículas.' },
         },
       ],
     },
@@ -175,7 +175,7 @@ export const Users: CollectionConfig = {
           name: 'state',
           label: 'Estado',
           type: 'text',
-          admin: { placeholder: 'UF', description: 'Sigla do estado (UF).' },
+          admin: { placeholder: 'UF', description: 'Sigla da Unidade Federativa.' },
         },
         {
           name: 'street',

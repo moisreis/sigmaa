@@ -8,7 +8,7 @@ export const Enrollments: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     defaultColumns: ['student', 'schoolClass', 'academicYear', 'status', 'startDate'],
-    description: 'Histórico de matrículas do aluno por turma/ano letivo.',
+    description: 'Histórico de matrículas do aluno por turma e ano letivo.',
   },
   access: {
     read: ({ req: { user } }) => {
@@ -75,13 +75,13 @@ export const Enrollments: CollectionConfig = {
       name: 'endDate',
       label: 'Data de encerramento',
       type: 'date',
-      admin: { description: 'Data de encerramento/transferência/cancelamento.' },
+      admin: { description: 'Data de encerramento, transferência ou cancelamento.' },
     },
     {
       name: 'notes',
       label: 'Observações',
       type: 'textarea',
-      admin: { placeholder: 'Observações sobre a matrícula...', description: 'Informações adicionais (opcional).' },
+      admin: { placeholder: 'Observações sobre a matrícula...', description: 'Informações adicionais opcionais.' },
     },
   ],
   hooks: {
