@@ -138,7 +138,7 @@ export async function guardianCanMessageTeacher(args: {
       depth: 0,
       overrideAccess: true,
     })
-    const classId = relId((enrollments.docs[0] as any)?.schoolClass) || relId(s.schoolClass)
+    const classId = relId((enrollments.docs[0] as any)?.schoolClass)
     if (!classId) continue
 
     const assignments = await args.payload.find({

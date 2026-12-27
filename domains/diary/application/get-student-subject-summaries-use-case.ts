@@ -40,16 +40,9 @@ export async function getStudentSubjectSummaries(
   subjects: SubjectSummary[]
   periodEvolution: PeriodEvolutionPoint[]
 }> {
-  const student = await payload.findByID({
-    collection: 'users',
-    id: studentId,
-    depth: 0,
-    overrideAccess: true,
-  })
   const schoolClassId = await resolveCurrentSchoolClassId({
     payload,
     studentId,
-    fallbackSchoolClass: (student as { schoolClass?: unknown }).schoolClass,
   })
   const settings = await getAcademicSettings(payload)
 
@@ -81,7 +74,7 @@ export async function getStudentSubjectSummaries(
       const assessment = g.assessment && typeof g.assessment === 'object' ? g.assessment : null
       return {
         id: String(g.id),
-        title: assessment?.title || 'Avaliação',
+        title: assessment?.code || 'Avaliação',
         score: typeof g.score === 'number' ? g.score : Number(g.score),
         maxScore: typeof assessment?.maxScore === 'number' ? assessment.maxScore : 10,
         weight: typeof assessment?.weight === 'number' ? assessment.weight : 1,

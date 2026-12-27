@@ -6,7 +6,8 @@ import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
-import type { User } from '@@/payload-types'
+import type { SchoolClass, User } from '@@/payload-types'
+import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
 
 export default async function GuardianPage() {
   const user = await requirePortalUser()
@@ -24,6 +25,20 @@ export default async function GuardianPage() {
     overrideAccess: true,
   })
   const students = studentsRes.docs as User[]
+  const studentClasses = await Promise.all(
+    students.map(async (s) => {
+      const classId = await resolveCurrentSchoolClassId({ payload, studentId: String(s.id) })
+      const schoolClass = classId
+        ? ((await payload.findByID({
+            collection: 'school-classes',
+            id: classId,
+            depth: 0,
+            overrideAccess: true,
+          }).catch(() => null)) as SchoolClass | null)
+        : null
+      return { student: s, className: schoolClass?.name || '' }
+    }),
+  )
 
   return (
     <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-4)', paddingLeft: 'var(--s-spacing-4)' }}>
@@ -42,20 +57,17 @@ export default async function GuardianPage() {
         <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhum aluno vinculado a esta conta.</p>
       ) : (
         <div style={{ display: 'grid', gap: 12, maxWidth: 900 }}>
-          {students.map((s) => {
-            const schoolClass = s.schoolClass && typeof s.schoolClass === 'object' ? s.schoolClass : null
-            return (
-              <Link key={String(s.id)} href={`/main/guardian/students/${s.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <Box padding={16}>
-                  <strong>{s.name}</strong>
-                  <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>
-                    {s.registrationNumber ? `Matrícula: ${s.registrationNumber}` : 'Sem matrícula'}{' '}
-                    {schoolClass?.name ? `· Turma: ${schoolClass.name}` : ''}
-                  </div>
-                </Box>
-              </Link>
-            )
-          })}
+          {studentClasses.map(({ student: s, className }) => (
+            <Link key={String(s.id)} href={`/main/guardian/students/${s.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              <Box padding={16}>
+                <strong>{s.name}</strong>
+                <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>
+                  {s.registrationNumber ? `Matrícula: ${s.registrationNumber}` : 'Sem matrícula'}{' '}
+                  {className ? `· Turma: ${className}` : ''}
+                </div>
+              </Box>
+            </Link>
+          ))}
         </div>
       )}
     </Container.Flex>

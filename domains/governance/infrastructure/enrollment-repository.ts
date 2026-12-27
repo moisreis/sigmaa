@@ -37,8 +37,8 @@ export async function getActiveEnrollment(args: {
  * @summary
  * Resolves the student's current school class from its active enrollment.
  *
- * @param args - Payload instance, student ID, optional request and fallback class.
- * @returns The school class ID, or null when unresolved.
+ * @param args - Payload instance, student ID and optional request.
+ * @returns The school class ID, or null when the student has no active enrollment.
  *
  * @example
  * ```ts
@@ -49,14 +49,11 @@ export async function resolveCurrentSchoolClassId(args: {
   payload: Payload
   studentId: string
   req?: PayloadRequest
-  fallbackSchoolClass?: unknown
 }) {
   const active = await getActiveEnrollment({
     payload: args.payload,
     studentId: args.studentId,
     req: args.req,
   })
-  const fromEnrollment = relId(active?.schoolClass)
-  if (fromEnrollment) return fromEnrollment
-  return relId(args.fallbackSchoolClass)
+  return relId(active?.schoolClass)
 }

@@ -49,7 +49,6 @@ export default async function MainStudentPage() {
   const schoolClassId = await resolveCurrentSchoolClassId({
     payload,
     studentId: String(student.id),
-    fallbackSchoolClass: student.schoolClass,
   })
 
   const today = new Date().toISOString().slice(0, 10)

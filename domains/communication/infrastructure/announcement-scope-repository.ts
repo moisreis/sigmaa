@@ -32,8 +32,7 @@ export async function getAnnouncementReadScope(req: PayloadRequest): Promise<Whe
       overrideAccess: true,
       req,
     })
-    const classId =
-      relId((enrollments.docs[0] as any)?.schoolClass) || relId((req.user as any)?.schoolClass)
+    const classId = relId((enrollments.docs[0] as any)?.schoolClass)
     return classId ? ({ class: { equals: classId } } as Where) : false
   }
 
@@ -50,7 +49,7 @@ export async function getAnnouncementReadScope(req: PayloadRequest): Promise<Whe
         overrideAccess: true,
         req,
       })
-      const classId = relId((enrollments.docs[0] as any)?.schoolClass) || relId(s.schoolClass)
+      const classId = relId((enrollments.docs[0] as any)?.schoolClass)
       if (classId) classIds.add(classId)
     }
     return classIds.size ? ({ class: { in: [...classIds] } } as Where) : false

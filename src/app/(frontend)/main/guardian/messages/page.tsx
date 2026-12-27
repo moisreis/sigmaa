@@ -32,7 +32,7 @@ export default async function GuardianMessagesPage() {
   const teacherMap = new Map<string, string>()
   for (const s of students.docs as any[]) {
     const enrollments = await payload.find({ collection: 'enrollments', where: { and: [{ student: { equals: s.id } }, { status: { equals: 'enrolled' } }] }, limit: 1, depth: 0, overrideAccess: true })
-    const classId = relId((enrollments.docs[0] as any)?.schoolClass) || relId((s as any).schoolClass)
+    const classId = relId((enrollments.docs[0] as any)?.schoolClass)
     if (!classId) continue
     const assignments = await payload.find({ collection: 'teaching-assignments', where: { schoolClass: { equals: classId } }, depth: 1, limit: 100, overrideAccess: true })
     for (const a of assignments.docs as any[]) {

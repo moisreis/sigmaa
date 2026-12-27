@@ -139,57 +139,5 @@ export const Enrollments: CollectionConfig = {
         return data
       },
     ],
-    afterChange: [
-      async ({ doc, req }) => {
-        const studentId = relId(doc.student)
-        if (!studentId) return
-
-        if (doc.status === 'enrolled') {
-          await req.payload.update({
-            collection: 'users',
-            id: studentId,
-            data: { schoolClass: relId(doc.schoolClass) },
-            req,
-            overrideAccess: true,
-            depth: 0,
-          })
-          return
-        }
-
-        // If this enrollment is no longer active, clear user's current class only when it points to this class.
-        const student = await req.payload.findByID({
-          collection: 'users',
-          id: studentId,
-          depth: 0,
-          req,
-          overrideAccess: true,
-        })
-        const currentClass = relId((student as { schoolClass?: unknown }).schoolClass)
-        if (currentClass && currentClass === relId(doc.schoolClass)) {
-          const active = await req.payload.find({
-            collection: 'enrollments',
-            where: {
-              and: [
-                { student: { equals: studentId } },
-                { status: { equals: 'enrolled' } },
-              ],
-            },
-            limit: 1,
-            depth: 0,
-            req,
-            overrideAccess: true,
-          })
-          const activeClass = relId(active.docs[0]?.schoolClass)
-          await req.payload.update({
-            collection: 'users',
-            id: studentId,
-            data: { schoolClass: activeClass || null },
-            req,
-            overrideAccess: true,
-            depth: 0,
-          })
-        }
-      },
-    ],
   },
 }

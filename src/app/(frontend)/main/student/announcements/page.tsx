@@ -9,7 +9,7 @@ import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructur
 export default async function StudentAnnouncementsPage() {
   const user = await requireStudent()
   const payload = await getPayload({ config: configPromise })
-  const classId = await resolveCurrentSchoolClassId({ payload, studentId: String(user.id), fallbackSchoolClass: (user as any).schoolClass })
+  const classId = await resolveCurrentSchoolClassId({ payload, studentId: String(user.id) })
 
   if (!classId) {
     return <Container.Flex variant="col" style={{ gap: 12, paddingLeft: 'var(--s-spacing-6)' }}><Heading as="h1" size="h3" font="display" weight="medium" label="Comunicados" /><p>Nenhuma turma atual encontrada.</p></Container.Flex>

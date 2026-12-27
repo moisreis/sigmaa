@@ -32,13 +32,8 @@ export async function issueEnrollmentDeclaration(args: {
   const classId = await resolveCurrentSchoolClassId({
     payload,
     studentId,
-    fallbackSchoolClass: student.schoolClass,
   })
-  const schoolClass = classId
-    ? await findSchoolClass(payload, classId)
-    : student.schoolClass && typeof student.schoolClass === 'object'
-      ? student.schoolClass
-      : null
+  const schoolClass = classId ? await findSchoolClass(payload, classId) : null
 
   const doc = await createBaseDoc('DECLARAÇÃO DE MATRÍCULA', institution)
   doc.drawLine(

@@ -30,7 +30,7 @@ export default async function GuardianAnnouncementsPage() {
       depth: 0,
       overrideAccess: true,
     })
-    const classId = relId((enrollments.docs[0] as any)?.schoolClass) || relId(s.schoolClass)
+    const classId = relId((enrollments.docs[0] as any)?.schoolClass)
     if (classId) classIds.add(classId)
   }
 

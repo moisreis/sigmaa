@@ -65,23 +65,18 @@ export default async function MainStudentIdPage({ params }: PageProps) {
         .filter(Boolean)
         .join(', ')
     : ''
-  let schoolClass =
-    user.schoolClass && typeof user.schoolClass === 'object' ? (user.schoolClass as SchoolClass) : null
-  if (!schoolClass) {
-    const classId = await resolveCurrentSchoolClassId({
-      payload,
-      studentId: String(user.id),
-      fallbackSchoolClass: user.schoolClass,
-    })
-    if (classId) {
-      schoolClass = (await payload.findByID({
+  const classId = await resolveCurrentSchoolClassId({
+    payload,
+    studentId: String(user.id),
+  })
+  const schoolClass = classId
+    ? ((await payload.findByID({
         collection: 'school-classes',
         id: classId,
         depth: 0,
         overrideAccess: true,
-      }).catch(() => null)) as SchoolClass | null
-    }
-  }
+      }).catch(() => null)) as SchoolClass | null)
+    : null
   const className = schoolClass?.name || ''
   const gradeLevel = formatGradeLevel(schoolClass?.gradeLevel)
 

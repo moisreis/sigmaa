@@ -152,13 +152,6 @@ export const Users: CollectionConfig = {
           filterOptions: { role: { equals: 'guardian' } },
           admin: { description: 'Responsáveis vinculados ao aluno.' },
         },
-        {
-          name: 'schoolClass',
-          label: 'Turma atual',
-          type: 'relationship',
-          relationTo: 'school-classes',
-          admin: { description: 'Turma atual do aluno, sincronizada pela matrícula ativa. O histórico fica em Matrículas.' },
-        },
       ],
     },
     {

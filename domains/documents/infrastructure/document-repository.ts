@@ -102,13 +102,8 @@ export async function getStudentAcademicData(
   const schoolClassId = await resolveCurrentSchoolClassId({
     payload,
     studentId,
-    fallbackSchoolClass: student.schoolClass,
   })
-  const schoolClass = schoolClassId
-    ? await findSchoolClass(payload, schoolClassId)
-    : student.schoolClass && typeof student.schoolClass === 'object'
-      ? student.schoolClass
-      : null
+  const schoolClass = schoolClassId ? await findSchoolClass(payload, schoolClassId) : null
 
   const [assignmentsRes, periodsRes, enrollmentsRes] = await Promise.all([
     schoolClassId

@@ -4,6 +4,7 @@ import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 import { evaluateStudentRisk } from '@@/domains/performance/application/evaluate-student-risk-use-case'
 import { notifyGuardiansOfAbsence } from '@@/domains/communication/application/notify-absence-use-case'
 import { assertPeriodOpenForDate } from '@@/domains/governance/application/assert-period-open-use-case'
+import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
 import { toDateOnly } from '@@/domains/shared/kernel/date-only-kernel'
 import { recordAttendanceChange } from '@@/domains/diary/application/record-grade-attendance-change-use-case'
 
@@ -100,7 +101,7 @@ export const Attendance: CollectionConfig = {
           message: 'O período letivo está encerrado. Não é possível lançar ou alterar frequência.',
         })
 
-        const [assignment, student] = await Promise.all([
+        const [assignment, studentClassId] = await Promise.all([
           req.payload.findByID({
             collection: 'teaching-assignments',
             id: teachingAssignmentId,
@@ -108,12 +109,10 @@ export const Attendance: CollectionConfig = {
             req,
             overrideAccess: true,
           }),
-          req.payload.findByID({
-            collection: 'users',
-            id: studentId,
-            depth: 0,
+          resolveCurrentSchoolClassId({
+            payload: req.payload,
+            studentId,
             req,
-            overrideAccess: true,
           }),
         ])
 
@@ -121,7 +120,7 @@ export const Attendance: CollectionConfig = {
         if (reqUser?.role === 'teacher' && relId(assignment.teacher) !== String(reqUser.id)) {
           throw new APIError('Essa turma não é sua.', 403)
         }
-        if (relId(student.schoolClass) !== relId(assignment.schoolClass)) {
+        if (!studentClassId || studentClassId !== relId(assignment.schoolClass)) {
           throw new APIError('O aluno não pertence a essa turma.', 400)
         }
 
