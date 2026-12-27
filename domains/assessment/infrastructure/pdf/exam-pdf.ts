@@ -33,9 +33,24 @@ export async function renderExamPdf(args: {
     assessment?.teachingAssignment && typeof assessment.teachingAssignment === 'object'
       ? assessment.teachingAssignment
       : null
-  const subject = assignment?.subject && typeof assignment.subject === 'object' ? assignment.subject : null
-  const schoolClass = assignment?.schoolClass && typeof assignment.schoolClass === 'object' ? assignment.schoolClass : null
-  const teacher = assignment?.teacher && typeof assignment.teacher === 'object' ? assignment.teacher : null
+  const subject =
+    exam.subject && typeof exam.subject === 'object'
+      ? exam.subject
+      : assignment?.subject && typeof assignment.subject === 'object'
+        ? assignment.subject
+        : null
+  const schoolClass =
+    exam.schoolClass && typeof exam.schoolClass === 'object'
+      ? exam.schoolClass
+      : assignment?.schoolClass && typeof assignment.schoolClass === 'object'
+        ? assignment.schoolClass
+        : null
+  const teacher =
+    exam.teacher && typeof exam.teacher === 'object'
+      ? exam.teacher
+      : assignment?.teacher && typeof assignment.teacher === 'object'
+        ? assignment.teacher
+        : null
 
   const items = prepareExamItems(
     Array.isArray(exam.questions) ? exam.questions : [],
@@ -127,7 +142,7 @@ export async function renderExamPdf(args: {
     `Professor(a): ${teacher?.name || '—'}`,
     `Data: ${assessment?.appliedOn ? new Date(assessment.appliedOn).toLocaleDateString('pt-BR') : '____/____/________'}`,
   ]
-  drawLine(exam.title || 'Prova', {
+  drawLine(exam.code || 'Prova', {
     bold: true,
     size: 14,
     color: rgb(0.08, 0.08, 0.08),
@@ -223,7 +238,7 @@ export async function renderExamPdf(args: {
   const bytes = await pdf.save()
   return {
     bytes,
-    filename: examPdfFilename(exam.title, Boolean(opts.answerKey), opts.versionLabel),
+    filename: examPdfFilename(exam.code || 'prova', Boolean(opts.answerKey), opts.versionLabel),
   }
 }
 

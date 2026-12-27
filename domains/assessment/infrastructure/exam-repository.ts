@@ -17,7 +17,7 @@ export async function findExamWithQuestions(payload: Payload, examId: string) {
   return (await payload.findByID({
     collection: 'exams',
     id: examId,
-    depth: 2,
+    depth: 3,
     overrideAccess: true,
   })) as Record<string, any>
 }

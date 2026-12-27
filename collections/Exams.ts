@@ -1,5 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
+import { buildExamCode } from '@@/domains/assessment/domain/exam-code-domain'
 import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
+import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 import { isAdmin } from './Users'
 
 const isStaff: Access = ({ req: { user } }) =>
@@ -10,8 +12,8 @@ export const Exams: CollectionConfig = {
   labels: { singular: 'Prova', plural: 'Provas' },
   admin: {
     hideAPIURL: true,
-    useAsTitle: 'title',
-    defaultColumns: ['title', 'assessment', 'registrationNumber'],
+    useAsTitle: 'code',
+    defaultColumns: ['code', 'assessment', 'registrationNumber'],
     components: {
       edit: {
         beforeDocumentControls: ['/src/components/admin/ExamActions#default'],
@@ -31,19 +33,46 @@ export const Exams: CollectionConfig = {
   fields: [
     registrationNumberField({ collection: 'exams', prefix: 'EXM' }),
     {
-      name: 'title',
-      label: 'Título',
+      name: 'code',
+      label: 'Código da prova',
       type: 'text',
       required: true,
-      admin: { placeholder: 'Ex.: Prova mensal de Matemática', description: 'Nome da prova.' },
+      admin: {
+        readOnly: true,
+        description: 'Gerado automaticamente a partir da avaliação e da ordem desta prova.',
+      },
     },
     {
       name: 'assessment',
       label: 'Avaliação',
       type: 'relationship',
       relationTo: 'assessments',
+      required: true,
       unique: true,
-      admin: { description: 'Avaliação opcional vinculada a esta prova.' },
+      admin: {
+        description: 'Avaliação vinculada a esta prova. Define o período, a turma, a disciplina e o professor.',
+      },
+    },
+    {
+      name: 'subject',
+      label: 'Disciplina',
+      type: 'relationship',
+      relationTo: 'subjects',
+      admin: { readOnly: true, description: 'Preenchida automaticamente pela atribuição da avaliação.' },
+    },
+    {
+      name: 'schoolClass',
+      label: 'Turma',
+      type: 'relationship',
+      relationTo: 'school-classes',
+      admin: { readOnly: true, description: 'Preenchida automaticamente pela atribuição da avaliação.' },
+    },
+    {
+      name: 'teacher',
+      label: 'Professor',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { readOnly: true, description: 'Preenchido automaticamente pela atribuição da avaliação.' },
     },
     {
       name: 'instructions',
@@ -87,8 +116,53 @@ export const Exams: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
-      ({ data, operation, req }) => {
+      async ({ data, originalDoc, operation, req }) => {
         if (operation === 'create' && req.user) data.createdBy = req.user.id
+        const assessmentId = relId(data.assessment ?? originalDoc?.assessment)
+        if (!assessmentId) return data
+
+        const assessment = await req.payload.findByID({
+          collection: 'assessments',
+          id: assessmentId,
+          depth: 0,
+          req,
+          overrideAccess: true,
+        })
+        const assignmentId = relId(assessment.teachingAssignment)
+        if (!assignmentId) return data
+
+        const [assignment, existing] = await Promise.all([
+          req.payload.findByID({
+            collection: 'teaching-assignments',
+            id: assignmentId,
+            depth: 0,
+            req,
+            overrideAccess: true,
+          }),
+          req.payload.find({
+            collection: 'exams',
+            where: {
+              and: [
+                { assessment: { equals: assessmentId } },
+                ...(operation === 'update' && originalDoc?.id
+                  ? [{ id: { not_equals: originalDoc.id } }]
+                  : []),
+              ],
+            },
+            limit: 0,
+            depth: 0,
+            req,
+            overrideAccess: true,
+          }),
+        ])
+
+        data.subject = relId(assignment.subject)
+        data.schoolClass = relId(assignment.schoolClass)
+        data.teacher = relId(assignment.teacher)
+        data.code = buildExamCode(
+          (assessment as { code?: string }).code,
+          (existing.totalDocs ?? 0) + 1,
+        )
         return data
       },
     ],
