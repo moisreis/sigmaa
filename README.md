@@ -1,8 +1,8 @@
 # SIGMAA
 
-SIGMAA é uma plataforma de gestão escolar construída com Payload CMS e Next.js para administração acadêmica, rotinas docentes e portais de aluno e responsável.
+SIGMAA is a school management platform built with Payload CMS and Next.js for academic administration, teacher workflows, and student/guardian portals.
 
-O sistema cobre matrícula, frequência, avaliações, provas, monitoramento de risco, emissão de documentos oficiais e comunicação interna, com controle de acesso por perfil.
+It covers enrollment, attendance, assessments, exams, academic-risk monitoring, official document issuance, and internal communication, with role-based access control.
 
 ## Stack
 
@@ -12,89 +12,89 @@ O sistema cobre matrícula, frequência, avaliações, provas, monitoramento de 
 - TypeScript
 - SCSS Modules
 
-## Perfis e acesso
+## Roles and access
 
-- **Administrador**: configura instituição, períodos letivos, disciplinas, turmas, usuários, atribuições e matrículas; revisa alertas de risco; acessa auditoria.
-- **Professor**: acessa o painel administrativo (`/admin`) para lançar avaliações, notas, frequência, provas, questões e comunicados das próprias atribuições.
-- **Aluno**: acessa o portal (`/sign-in`) com matrícula + senha para consultar disciplinas, notas, frequência, comunicados, documentos e perfil.
-- **Responsável**: acessa o portal (`/sign-in`) com matrícula + senha para acompanhar alunos vinculados, comunicados, mensagens e notificações.
+- **Administrator**: configures the institution, academic periods, subjects, school classes, users, teaching assignments, and enrollments; reviews risk alerts; accesses audit logs.
+- **Teacher**: uses the admin panel (`/admin`) to manage assessments, grades, attendance, exams, questions, and announcements for their own assignments.
+- **Student**: signs in to the portal (`/sign-in`) with registration number + password to view subjects, grades, attendance, announcements, documents, and profile.
+- **Guardian**: signs in to the portal (`/sign-in`) with registration number + password to follow linked students, announcements, messages, and notifications.
 
-## Principais módulos
+## Main modules
 
-- **Cadastros base**: instituição, períodos letivos, disciplinas, turmas, usuários e atribuições docente-turma-disciplina.
-- **Matrículas**: matrícula ativa por aluno; a turma atual do aluno é resolvida pela matrícula.
-- **Diário**: avaliações, notas e frequência com validação de período letivo e vínculo turma/aluno.
-- **Provas**: banco de questões, montagem de prova, PDF da prova, gabarito, versões embaralhadas e consolidação de nota.
-- **Risco acadêmico**: geração de alertas por média e frequência, revisão administrativa com justificativa e notificação aos responsáveis.
-- **Documentos**: boletim, declaração de matrícula e histórico escolar em PDF com identidade visual da instituição.
-- **Comunicação**: comunicados por turma, mensagens responsável-professor e notificações.
+- **Core records**: institution, academic periods, subjects, school classes, users, and teacher-subject-class assignments.
+- **Enrollments**: one active enrollment per student; the student's current class is resolved from the active enrollment.
+- **Gradebook**: assessments, grades, and attendance with academic-period validation and class/student checks.
+- **Exams**: question bank, exam assembly, exam PDF, answer key, shuffled versions, and grade consolidation.
+- **Academic risk**: risk alerts based on average grade and attendance, administrative review with justification, and guardian notifications.
+- **Documents**: report card, enrollment declaration, and school transcript PDFs with the institution's visual identity.
+- **Communication**: class announcements, guardian-teacher messages, and notifications.
 
-## Estrutura do projeto
+## Project structure
 
 ```text
-collections/                 # Coleções Payload (schema, acesso e hooks)
-domains/                     # Regras de negócio por domínio (DDD)
-  <domínio>/
-    domain/                  # entidades, políticas e cálculos puros
-    application/             # casos de uso
-    infrastructure/          # repositórios/adaptadores/PDF
-src/app/(payload)/           # Admin Payload e rotas /api
-src/app/(frontend)/          # Portal web (aluno/responsável)
-components/                  # UI do portal e componentes admin
+collections/                 # Payload collections (schema, access, hooks)
+domains/                     # Domain business rules (DDD)
+  <domain>/
+    domain/                  # pure entities, policies, calculations
+    application/             # use cases
+    infrastructure/          # repositories/adapters/PDF
+src/app/(payload)/           # Payload admin and /api routes
+src/app/(frontend)/          # Web portal (student/guardian)
+components/                  # Portal UI and admin components
 ```
 
-Convenções de nomenclatura em `domains/` são validadas por ESLint (`*-domain.ts`, `*-use-case.ts`, `*-action.ts`, `*-repository.ts`, `*-adapter.ts`, `*-pdf.ts`, `*-policy.ts`, `*-kernel.ts`).
+Naming conventions under `domains/` are enforced by ESLint (`*-domain.ts`, `*-use-case.ts`, `*-action.ts`, `*-repository.ts`, `*-adapter.ts`, `*-pdf.ts`, `*-policy.ts`, `*-kernel.ts`).
 
-## Configuração
+## Setup
 
-### Pré-requisitos
+### Prerequisites
 
-- Node.js `22.23.5+` (ou versão compatível definida em `package.json`)
+- Node.js `22.23.5+` (or a compatible version defined in `package.json`)
 - PostgreSQL
 
-### Variáveis de ambiente
+### Environment variables
 
-Crie um arquivo `.env` na raiz:
+Create a `.env` file at the project root:
 
 ```env
-DATABASE_URL=postgres://usuario:senha@host:5432/sigmaa
-PAYLOAD_SECRET=uma-chave-secreta-segura
+DATABASE_URL=postgres://user:password@host:5432/sigmaa
+PAYLOAD_SECRET=a-secure-secret-key
 ```
 
-### Instalação
+### Install
 
 ```bash
 npm install
 ```
 
-### Desenvolvimento
+### Development
 
 ```bash
 npm run dev
 ```
 
-Aplicação local:
+Local URLs:
 
-- Admin Payload: `http://localhost:3000/admin`
-- Portal (aluno/responsável): `http://localhost:3000/sign-in`
+- Payload admin: `http://localhost:3000/admin`
+- Portal (student/guardian): `http://localhost:3000/sign-in`
 
-Na primeira execução, com banco vazio, o Payload exibe a criação do primeiro usuário administrador.
+On the first run with an empty database, Payload shows the first administrator creation screen.
 
 ## Scripts
 
 ```bash
-npm run dev               # ambiente de desenvolvimento
-npm run build             # build de produção
-npm run start             # inicia build de produção
+npm run dev               # development server
+npm run build             # production build
+npm run start             # start production build
 npm run lint              # ESLint
-npm run generate:types    # gera payload-types.ts
+npm run generate:types    # generate payload-types.ts
 npm run generate:importmap
-npm run styles:build      # compila SCSS do portal
-npm run styles:watch      # observa SCSS do portal
+npm run styles:build      # compile portal SCSS
+npm run styles:watch      # watch portal SCSS
 ```
 
-## Observações
+## Notes
 
-- O projeto não possui suíte de testes automatizados no momento.
-- Códigos de registros (período, turma, atribuição, avaliação, prova etc.) são gerados automaticamente para reduzir preenchimento manual.
-- A turma de um aluno é determinada pela matrícula ativa.
+- This project currently has no automated test suite.
+- Record codes (period, class, assignment, assessment, exam, etc.) are generated automatically to reduce manual input.
+- A student's class is determined by their active enrollment.
