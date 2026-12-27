@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { buildTeachingAssignmentCode } from '@@/domains/governance/domain/teaching-assignment-code-domain'
 import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
 import { isAdmin } from './Users'
 
@@ -63,7 +64,7 @@ export const TeachingAssignments: CollectionConfig = {
           req.payload.findByID({ collection: 'school-classes', id: schoolClass, depth: 0, req }),
           req.payload.findByID({ collection: 'subjects', id: subject, depth: 0, req }),
         ])
-        return { ...data, title: `${disciplina.name} - ${turma.name}` }
+        return { ...data, title: buildTeachingAssignmentCode(disciplina.name, turma.name) }
       },
     ],
   },
