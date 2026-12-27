@@ -156,9 +156,9 @@ export interface UserAuthOperations {
 export interface AcademicPeriod {
   id: string;
   /**
-   * Nome do período letivo.
+   * Gerado automaticamente ao salvar o registro.
    */
-  name: string;
+  registrationNumber?: string | null;
   /**
    * Ano letivo ao qual o período pertence.
    */
@@ -211,7 +211,7 @@ export interface SchoolClass {
    */
   registrationNumber?: string | null;
   /**
-   * Identificação da turma por letra ou nome.
+   * Gerado automaticamente a partir da etapa de ensino, ano ou série, ordem de criação e ano letivo.
    */
   name: string;
   /**
@@ -276,10 +276,6 @@ export interface User {
    * Responsáveis vinculados ao aluno.
    */
   guardians?: (string | User)[] | null;
-  /**
-   * Turma atual do aluno, sincronizada pela matrícula ativa. O histórico fica em Matrículas.
-   */
-  schoolClass?: (string | null) | SchoolClass;
   city?: string | null;
   /**
    * Sigla da Unidade Federativa.
@@ -417,15 +413,19 @@ export interface Assessment {
    */
   registrationNumber?: string | null;
   /**
+   * Gerado automaticamente com a matrícula do professor, a turma, o período letivo e a ordem da avaliação.
+   */
+  code: string;
+  /**
    * Atribuição da avaliação à turma, à disciplina e ao professor.
    */
   teachingAssignment: string | TeachingAssignment;
   /**
-   * Nome da avaliação.
+   * Período letivo ao qual a avaliação pertence. Preenchido automaticamente pela data de aplicação.
    */
-  title: string;
+  academicPeriod: string | AcademicPeriod;
   /**
-   * Peso da avaliação no cálculo da média.
+   * Define quanto esta avaliação pesa na média ponderada. Peso 2 vale o dobro de peso 1: com notas 8 (peso 1) e 6 (peso 2), a média é (8×1 + 6×2) ÷ (1 + 2) = 6,7, enquanto com peso 1 nas duas seria 7,0. Se a Instituição usar média aritmética simples, o peso não altera o resultado.
    */
   weight: number;
   /**
@@ -553,13 +553,25 @@ export interface Exam {
    */
   registrationNumber?: string | null;
   /**
-   * Nome da prova.
+   * Gerado automaticamente a partir da avaliação e da ordem desta prova.
    */
-  title: string;
+  code: string;
   /**
-   * Avaliação opcional vinculada a esta prova.
+   * Avaliação vinculada a esta prova. Define o período, a turma, a disciplina e o professor.
    */
-  assessment?: (string | null) | Assessment;
+  assessment: string | Assessment;
+  /**
+   * Preenchida automaticamente pela atribuição da avaliação.
+   */
+  subject?: (string | null) | Subject;
+  /**
+   * Preenchida automaticamente pela atribuição da avaliação.
+   */
+  schoolClass?: (string | null) | SchoolClass;
+  /**
+   * Preenchido automaticamente pela atribuição da avaliação.
+   */
+  teacher?: (string | null) | User;
   /**
    * Instruções exibidas na prova.
    */
@@ -976,7 +988,7 @@ export interface PayloadMigration {
  * via the `definition` "academic-periods_select".
  */
 export interface AcademicPeriodsSelect<T extends boolean = true> {
-  name?: T;
+  registrationNumber?: T;
   year?: T;
   startDate?: T;
   endDate?: T;
@@ -1015,8 +1027,9 @@ export interface AttendanceSelect<T extends boolean = true> {
  */
 export interface AssessmentsSelect<T extends boolean = true> {
   registrationNumber?: T;
+  code?: T;
   teachingAssignment?: T;
-  title?: T;
+  academicPeriod?: T;
   weight?: T;
   maxScore?: T;
   appliedOn?: T;
@@ -1060,8 +1073,11 @@ export interface EnrollmentsSelect<T extends boolean = true> {
  */
 export interface ExamsSelect<T extends boolean = true> {
   registrationNumber?: T;
-  title?: T;
+  code?: T;
   assessment?: T;
+  subject?: T;
+  schoolClass?: T;
+  teacher?: T;
   instructions?: T;
   questions?:
     | T
@@ -1212,7 +1228,6 @@ export interface UsersSelect<T extends boolean = true> {
   socialName?: T;
   raceColor?: T;
   guardians?: T;
-  schoolClass?: T;
   city?: T;
   state?: T;
   street?: T;
