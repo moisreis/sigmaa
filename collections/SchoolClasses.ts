@@ -1,4 +1,5 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
+import { buildSchoolClassCode } from '@@/domains/governance/domain/school-class-code-domain'
 import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
 import { isAdmin } from './Users'
 
@@ -27,7 +28,7 @@ export const SchoolClasses: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'educationLevel', 'gradeLevel', 'year'],
+    defaultColumns: ['name', 'registrationNumber', 'educationLevel', 'gradeLevel', 'year'],
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),
@@ -40,10 +41,14 @@ export const SchoolClasses: CollectionConfig = {
     registrationNumberField({ collection: 'school-classes', prefix: 'CLS' }),
     {
       name: 'name',
-      label: 'Turma',
+      label: 'Código da turma',
       type: 'text',
       required: true,
-      admin: { placeholder: 'Ex.: A', description: 'Identificação da turma por letra ou nome.' },
+      admin: {
+        readOnly: true,
+        description:
+          'Gerado automaticamente a partir da etapa de ensino, ano ou série, ordem de criação e ano letivo.',
+      },
     },
     {
       name: 'educationLevel',
@@ -79,4 +84,48 @@ export const SchoolClasses: CollectionConfig = {
       admin: { placeholder: 'Ex.: 2026', description: 'Ano letivo da turma.' },
     },
   ],
+  hooks: {
+    beforeValidate: [
+      async ({ data, originalDoc, operation, req }) => {
+        if (!data) return data
+        const record = { ...originalDoc, ...data }
+        if (
+          originalDoc?.name ||
+          !record.educationLevel ||
+          !record.gradeLevel ||
+          !Number.isInteger(record.year)
+        ) {
+          return data
+        }
+
+        const where: Where = {
+          and: [
+            { educationLevel: { equals: record.educationLevel } },
+            { gradeLevel: { equals: record.gradeLevel } },
+            { year: { equals: record.year } },
+            ...(operation === 'update' && originalDoc?.id
+              ? [{ id: { not_equals: originalDoc.id } }]
+              : []),
+          ],
+        }
+        const { totalDocs } = await req.payload.find({
+          collection: 'school-classes',
+          where,
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+
+        const code = buildSchoolClassCode({
+          educationLevel: record.educationLevel,
+          gradeLevel: record.gradeLevel,
+          sequence: totalDocs + 1,
+          year: record.year,
+        })
+        if (code) data.name = code
+        return data
+      },
+    ],
+  },
 }

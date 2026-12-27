@@ -52,9 +52,9 @@ export async function issueReportCard(args: {
 
   const periodsToRender = selectedPeriods.length
     ? selectedPeriods
-    : [{ id: 'all', name: 'Período atual / geral' }]
+    : [{ id: 'all', registrationNumber: 'Período atual / geral' }]
   for (const period of periodsToRender) {
-    doc.drawLine(`Período: ${period.name || '—'}`, { bold: true, size: 11, lineGap: 6 })
+    doc.drawLine(`Período: ${period.registrationNumber || '—'}`, { bold: true, size: 11, lineGap: 6 })
     const widths = [170, 70, 70, 70, 80]
     doc.drawTableRow(
       ['Disciplina', 'Média', 'Freq.%', 'Faltas', 'Situação'],

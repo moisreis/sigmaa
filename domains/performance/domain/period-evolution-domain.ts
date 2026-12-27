@@ -40,7 +40,7 @@ export function buildPeriodEvolution(args: {
     const avg = calculateAverage(periodGrades, rule)
     return {
       periodId: String(p.id),
-      periodName: p.name || String(p.year || ''),
+      periodName: p.registrationNumber || String(p.year || ''),
       average: avg == null ? null : round1(avg),
     }
   })

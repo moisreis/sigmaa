@@ -25,7 +25,7 @@ export async function assertPeriodOpenForDate(args: {
   if (closed) {
     throw new APIError(
       args.message ||
-        `O período letivo "${closed.name}" está encerrado. Lançamentos não são permitidos.`,
+        `O período letivo "${closed.registrationNumber}" está encerrado. Lançamentos não são permitidos.`,
       400,
     )
   }

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { registrationNumberField } from '@@/domains/shared/infrastructure/registration-number-field-adapter'
 import { isAdmin } from '@@/domains/shared/authorization/access-policy'
 
 export const AcademicPeriods: CollectionConfig = {
@@ -6,8 +7,8 @@ export const AcademicPeriods: CollectionConfig = {
   labels: { singular: 'Período letivo', plural: 'Períodos letivos' },
   admin: {
     hideAPIURL: true,
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'year', 'startDate', 'endDate', 'status'],
+    useAsTitle: 'registrationNumber',
+    defaultColumns: ['registrationNumber', 'year', 'startDate', 'endDate', 'status'],
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),
@@ -16,13 +17,7 @@ export const AcademicPeriods: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
-    {
-      name: 'name',
-      label: 'Nome',
-      type: 'text',
-      required: true,
-      admin: { placeholder: 'Ex.: 1º Bimestre', description: 'Nome do período letivo.' },
-    },
+    registrationNumberField({ collection: 'academic-periods', prefix: 'PRD' }),
     {
       name: 'year',
       label: 'Ano letivo',
