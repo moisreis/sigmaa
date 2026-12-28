@@ -5,6 +5,8 @@ import HeaderBar from '@@/components/groups/headerbar'
 import AppSidebar from '@@/components/groups/sidebar'
 import { getCurrentUser } from '@@/domains/identity/application/auth-action'
 
+export const dynamic = 'force-dynamic'
+
 export default async function MainLayout({
   children,
 }: Readonly<{

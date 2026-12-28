@@ -11,6 +11,8 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@@/domains/identity/application/auth-action'
 import SignInForm from './sign-in-form'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Entrar',
 }
