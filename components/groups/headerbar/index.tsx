@@ -1,7 +1,5 @@
-import { Bell, MenuSquareIcon } from '@hugeicons/core-free-icons'
+import Logo from '@/components/graphics/Logo'
 import UserMenu from '@@/components/groups/user-menu'
-import Button from '@@/components/modules/button'
-import Heading from '@@/components/modules/heading'
 import { getHeaderUser } from '@@/domains/identity/application/get-header-user-use-case'
 import { getProfileHref } from '@@/domains/identity/domain/profile-href-domain'
 import s from './headerbar.module.scss'
@@ -26,21 +24,11 @@ export default async function HeaderBar() {
   return (
     <header className={s.headerbar}>
       <div className={s.headerbar__brand}>
-        <Button
-          size="icon_compact"
-          variant="ghost"
-          aria-label="Abrir menu"
-          icon={<Button.Icon icon={MenuSquareIcon} />}
-        />
-        <Heading as="h1" size="body" font="display" weight="light" label="SIGMAA" />
+        <div className={s.headerbar__logo}>
+          <Logo />
+        </div>
       </div>
       <div className={s.headerbar__actions}>
-        <Button
-          size="icon_compact"
-          variant="ghost"
-          aria-label="Notificações"
-          icon={<Button.Icon icon={Bell} />}
-        />
         <UserMenu
           name={user?.name ?? 'Usuário'}
           avatarUrl={user?.avatarUrl ?? null}

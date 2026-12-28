@@ -26,6 +26,12 @@
     color: var(--s-color-primary-950);
   }
 
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   & > div {
     @include m.flex_Row--center;
     align-items: center;

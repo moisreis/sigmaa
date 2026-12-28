@@ -10,7 +10,13 @@
   font-size: var(--s-font-size-2);
   color: var(--s-color-text-body);
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 144px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
 
   &:hover {
         outline: 2px solid var(--s-color-secondary-600);
@@ -38,6 +44,8 @@
     font-size: var(--s-font-size-2);
     font-family: var(--s-font-display);
     text-transform: capitalize;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   &__icon {
@@ -59,6 +67,8 @@
     font-family: var(--s-font-display);
     text-transform: capitalize;
     color: var(--stat-value-color);
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
 
   &__hint {
@@ -69,6 +79,44 @@
   &__chart {
     margin-top: var(--s-spacing-2);
     min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  &__footer {
+    margin-top: auto;
+    padding-top: var(--s-spacing-2);
+    display: flex;
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 var(--s-spacing-4);
+    font-family: var(--s-font-body);
+    font-size: var(--s-font-size-2);
+    font-weight: 500;
+    text-decoration: none;
+    background-color: var(--s-color-secondary-700);
+    color: var(--s-color-primary-50);
+    cursor: pointer;
+
+    &:hover {
+      outline: 2px solid var(--s-color-secondary-600);
+      outline-offset: 1px;
+    }
+
+    &:active {
+      outline-offset: 0;
+      background-color: var(--s-color-secondary-900);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--s-color-secondary-600);
+      outline-offset: 2px;
+    }
   }
 
   &__plain .stat__value {

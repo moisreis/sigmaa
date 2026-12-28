@@ -1,8 +1,9 @@
+import Link from 'next/link'
 import { cva } from 'class-variance-authority'
 import s from './stat-card.module.scss'
 import { isPlainStatCard, type StatCardProps } from './props'
 
-export type { StatCardProps, StatCardTone } from './props'
+export type { StatCardAction, StatCardProps, StatCardTone } from './props'
 
 const variants = cva(s.stat, {
   variants: {
@@ -35,6 +36,7 @@ const variants = cva(s.stat, {
  * @param props.hint - Optional supporting text.
  * @param props.icon - Optional leading icon.
  * @param props.chart - Optional chart node.
+ * @param props.action - Optional action link rendered as a button.
  * @param props.tone - Visual tone variant.
  *
  * @returns The rendered stat card element.
@@ -50,11 +52,24 @@ export default function StatCard({
   hint,
   icon,
   chart,
+  action,
   tone,
   className,
 }: StatCardProps) {
+  const actionNode = action ? (
+    action.external ? (
+      <a href={action.href} target="_blank" rel="noreferrer" className={s.stat__action}>
+        {action.label}
+      </a>
+    ) : (
+      <Link href={action.href} className={s.stat__action}>
+        {action.label}
+      </Link>
+    )
+  ) : null
+
   return (
-    <article className={variants({ tone, plain: isPlainStatCard(chart), className })}>
+    <article className={variants({ tone, plain: isPlainStatCard(chart), className })} style={{ minWidth: 0 }}>
       <header className={s.stat__header}>
         <span className={s.stat__label}>{label}</span>
         {icon && <div className={s.stat__icon}>{icon}</div>}
@@ -62,6 +77,7 @@ export default function StatCard({
       <strong className={s.stat__value}>{value}</strong>
       {hint && <span className={s.stat__hint}>{hint}</span>}
       {chart && <div className={s.stat__chart}>{chart}</div>}
+      {actionNode && <div className={s.stat__footer}>{actionNode}</div>}
     </article>
   )
 }

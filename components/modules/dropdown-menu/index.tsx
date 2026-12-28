@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 import { DropdownMenu as Primitive } from 'radix-ui'
 import Button from '../button'

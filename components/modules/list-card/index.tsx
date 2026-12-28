@@ -38,6 +38,7 @@ const variants = cva(s.list, {
 
 function ListCardRoot({
   title,
+  icon,
   action,
   emptyLabel = DEFAULT_EMPTY_LABEL,
   tone,
@@ -48,6 +49,7 @@ function ListCardRoot({
     <section className={variants({ tone, className })}>
       <header className={s.list__header}>
         <div className={s.list__heading}>
+          {icon && <div className={s.list__icon}>{icon}</div>}
           <h2 className={s.list__title}>{title}</h2>
         </div>
         {action && (

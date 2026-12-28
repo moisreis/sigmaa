@@ -14,6 +14,17 @@
     gap: var(--s-spacing-3);
   }
 
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+
+    :global(.graphic-logo) {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+  }
+
   &__actions {
         @include m.flex_Row--end;
     align-items: center;
