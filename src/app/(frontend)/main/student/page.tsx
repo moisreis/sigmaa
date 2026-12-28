@@ -5,21 +5,18 @@ import {
   BookEditFreeIcons,
   Brain01FreeIcons,
   Calendar,
-  LibraryBigIcon,
 } from '@hugeicons/core-free-icons'
 import StatCard from '@@/components/modules/stat-card'
 import { ChartArea, ChartBar } from '@@/components/modules/chart'
 import Heading from '@@/components/modules/heading'
 import ListCard from '@@/components/modules/list-card'
-import Link from 'next/link'
 import { requireStudent } from '@@/domains/identity/application/auth-action'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { calculateCrm } from '@@/domains/diary/application/calculate-class-crm-use-case'
 import { getAverageAttendance } from '@@/domains/diary/application/get-attendance-summary-use-case'
-import type { SchoolClass, User } from '@@/payload-types'
+import type { User } from '@@/payload-types'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
-import { getStudentSubjectSummaries } from '@@/domains/diary/application/get-student-subject-summaries-use-case'
 
 export const metadata: Metadata = {
   title: 'Meu Painel',
@@ -33,6 +30,25 @@ function formatPercent(value: number | null) {
 function formatCr(value: number | null) {
   if (value === null) return '—'
   return value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
+
+function formatDateParts(value?: string | null) {
+  if (!value) return null
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return null
+  return {
+    day: d.toLocaleDateString('pt-BR', { day: '2-digit' }),
+    month: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+    ts: d.getTime(),
+  }
+}
+
+function birthDateThisYear(value?: string | null) {
+  if (!value) return null
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return null
+  const now = new Date()
+  return new Date(now.getFullYear(), d.getMonth(), d.getDate())
 }
 
 export default async function MainStudentPage() {
@@ -53,21 +69,46 @@ export default async function MainStudentPage() {
 
   const today = new Date().toISOString().slice(0, 10)
 
-  const [attendance, crmResult, assignments] = await Promise.all([
+  const [attendance, crmResult, assignments, announcementsRes, enrollmentsRes] = await Promise.all([
     getAverageAttendance(payload, String(student.id)),
     schoolClassId ? calculateCrm(payload, String(schoolClassId)) : Promise.resolve(null),
     schoolClassId
       ? payload.find({
           collection: 'teaching-assignments',
           where: { schoolClass: { equals: schoolClassId } },
-          depth: 0,
+          depth: 1,
           pagination: false,
           overrideAccess: true,
         })
-      : Promise.resolve({ docs: [] }),
+      : Promise.resolve({ docs: [] as Array<Record<string, unknown>> }),
+    schoolClassId
+      ? payload.find({
+          collection: 'announcements',
+          where: { class: { equals: schoolClassId } },
+          sort: '-publishedAt',
+          depth: 1,
+          limit: 5,
+          overrideAccess: true,
+        })
+      : Promise.resolve({ docs: [] as Array<Record<string, unknown>> }),
+    schoolClassId
+      ? payload.find({
+          collection: 'enrollments',
+          where: { and: [{ schoolClass: { equals: schoolClassId } }, { status: { equals: 'enrolled' } }] },
+          depth: 1,
+          pagination: false,
+          overrideAccess: true,
+        })
+      : Promise.resolve({ docs: [] as Array<Record<string, unknown>> }),
   ])
 
-  const assignmentIds = assignments.docs.map((a) => a.id)
+  const assignmentIds = (assignments.docs as Array<{ id: string | number }>).map((a) => String(a.id))
+  const subjectNameByAssignment = new Map<string, string>()
+  for (const a of assignments.docs as Array<{ id: string | number; subject?: { name?: string | null } | string | number | null }>) {
+    const subject = a.subject && typeof a.subject === 'object' ? a.subject : null
+    subjectNameByAssignment.set(String(a.id), subject?.name || 'Disciplina')
+  }
+
   const upcomingAssessments = assignmentIds.length
     ? await payload.find({
         collection: 'assessments',
@@ -77,11 +118,12 @@ export default async function MainStudentPage() {
             { appliedOn: { greater_than_equal: today } },
           ],
         },
+        sort: 'appliedOn',
         depth: 0,
-        pagination: false,
+        limit: 5,
         overrideAccess: true,
       })
-    : { docs: [], totalDocs: 0 }
+    : { docs: [] as Array<Record<string, unknown>>, totalDocs: 0 }
 
   const studentCr =
     crmResult?.students.find((s) => String(s.student) === String(student.id))?.cr ?? null
@@ -92,6 +134,27 @@ export default async function MainStudentPage() {
     { label: '2º bim', value: 7.1 },
     { label: '3º bim', value: 7.4 },
   ]
+
+  const classmates: Array<{ id: string; name: string; birthDate?: string | null }> = []
+  for (const e of enrollmentsRes.docs as Array<{ student?: { id?: string | number; name?: string | null; birthDate?: string | null } | string | number | null }>) {
+    const s = e.student && typeof e.student === 'object' ? e.student : null
+    if (!s?.id) continue
+    classmates.push({ id: String(s.id), name: s.name || 'Aluno', birthDate: s.birthDate })
+  }
+
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const birthdays = classmates
+    .map((c) => {
+      const thisYear = birthDateThisYear(c.birthDate)
+      const parts = formatDateParts(c.birthDate)
+      if (!thisYear || !parts) return null
+      const upcoming = thisYear >= startOfToday ? thisYear : new Date(now.getFullYear() + 1, thisYear.getMonth(), thisYear.getDate())
+      return { ...c, day: parts.day, month: parts.month, upcomingTs: upcoming.getTime() }
+    })
+    .filter((v): v is NonNullable<typeof v> => !!v)
+    .sort((a, b) => a.upcomingTs - b.upcomingTs)
+    .slice(0, 5)
 
   return (
     <>
@@ -122,6 +185,7 @@ export default async function MainStudentPage() {
           padding: '0',
           paddingLeft: 'var(--s-spacing-4)',
           width: '100%',
+          flexWrap: 'wrap',
         }}
       >
         <StatCard
@@ -172,6 +236,8 @@ export default async function MainStudentPage() {
             padding: '0',
             paddingLeft: 'var(--s-spacing-4)',
             width: '100%',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
           }}
         >
           <Container.Flex
@@ -179,43 +245,34 @@ export default async function MainStudentPage() {
             style={{
               gap: 'var(--s-spacing-4)',
               padding: '0',
-              width: '100%',
+              width: 'min(100%, 560px)',
+              flex: '1 1 320px',
             }}
           >
-            <ListCard title="Próximas avaliações" icon={<Button.Icon icon={BookEditFreeIcons} />}>
-              <ListCard.Item
-                leading={<ListCard.Date day="12" month="mar" />}
-                title="Prova Bimestral"
-                description="Matemática"
-                trailing={<ListCard.Badge highlight>Prova</ListCard.Badge>}
-              />
-              <ListCard.Item
-                leading={<ListCard.Date day="15" month="mar" />}
-                title="Seminário II"
-                description="História"
-                trailing={<ListCard.Badge>Trabalho</ListCard.Badge>}
-              />
+            <ListCard title="Próximas avaliações" icon={<Button.Icon icon={BookEditFreeIcons} />} emptyLabel="Nenhuma avaliação próxima.">
+              {(upcomingAssessments.docs as Array<{ id: string | number; appliedOn?: string | null; teachingAssignment?: string | number | null; title?: string | null }>).map((a) => {
+                const date = formatDateParts(a.appliedOn)
+                const subjectName = subjectNameByAssignment.get(String(a.teachingAssignment)) || 'Disciplina'
+                return (
+                  <ListCard.Item
+                    key={String(a.id)}
+                    leading={date ? <ListCard.Date day={date.day} month={date.month} /> : undefined}
+                    title={a.title || 'Avaliação'}
+                    description={subjectName}
+                    trailing={<ListCard.Badge highlight>Avaliação</ListCard.Badge>}
+                  />
+                )
+              })}
             </ListCard>
-            <ListCard
-              title="Materiais novos"
-              icon={<Button.Icon icon={LibraryBigIcon} />}
-              emptyLabel="Nenhum material novo."
-            >
-              <ListCard.Item
-                leading={<ListCard.Badge highlight>PDF</ListCard.Badge>}
-                title="Lista de exercícios 4"
-                description="Matemática · Hoje"
-              />
-              <ListCard.Item
-                leading={<ListCard.Badge>Vídeo</ListCard.Badge>}
-                title="Revolução Industrial: resumo"
-                description="História · Há 2 dias"
-              />
-              <ListCard.Item
-                leading={<ListCard.Badge>PDF</ListCard.Badge>}
-                title="Roteiro de leitura"
-                description="Língua Portuguesa · Há 4 dias"
-              />
+            <ListCard title="Aniversariantes da turma" icon={<Button.Icon icon={Calendar} />} emptyLabel="Nenhum aniversariante encontrado.">
+              {birthdays.map((b) => (
+                <ListCard.Item
+                  key={b.id}
+                  leading={<ListCard.Date day={b.day} month={b.month} />}
+                  title={b.name}
+                  description={b.id === String(student.id) ? 'Você' : 'Colega de turma'}
+                />
+              ))}
             </ListCard>
           </Container.Flex>
           <Container.Flex
@@ -223,34 +280,24 @@ export default async function MainStudentPage() {
             style={{
               gap: 'var(--s-spacing-4)',
               padding: '0',
-              width: '100%',
+              width: 'min(100%, 560px)',
+              flex: '1 1 320px',
             }}
           >
             <ListCard title="Avisos recentes" emptyLabel="Nenhum aviso recente.">
-              <ListCard.Item
-                leading={<ListCard.Date day="15" month="mar" />}
-                title="Reunião de pais e mestres"
-                description="Evento obrigatório."
-                trailing={<ListCard.Badge highlight>Novo</ListCard.Badge>}
-              />
-            </ListCard>
-            <ListCard title="Eventos" icon={<Button.Icon icon={Calendar} />}>
-              <ListCard.Item
-                leading={<ListCard.Date day="08" month="mar" />}
-                title="Feira de Ciências"
-                description="Toda a escola"
-                trailing={<ListCard.Badge highlight>Em 3 dias</ListCard.Badge>}
-              />
-              <ListCard.Item
-                leading={<ListCard.Date day="22" month="mar" />}
-                title="Gincana esportiva"
-                description="Turma 2º A"
-              />
-              <ListCard.Item
-                leading={<ListCard.Date day="05" month="abr" />}
-                title="Sarau literário"
-                description="Toda a escola"
-              />
+              {(announcementsRes.docs as Array<{ id: string | number; publishedAt?: string | null; title?: string | null; message?: string | null; author?: { name?: string | null } | string | number | null }>).map((a) => {
+                const date = formatDateParts(a.publishedAt)
+                const authorName = a.author && typeof a.author === 'object' ? a.author.name : undefined
+                return (
+                  <ListCard.Item
+                    key={String(a.id)}
+                    leading={date ? <ListCard.Date day={date.day} month={date.month} /> : undefined}
+                    title={a.title || 'Comunicado'}
+                    description={a.message || ''}
+                    trailing={authorName ? <ListCard.Badge>{authorName}</ListCard.Badge> : undefined}
+                  />
+                )
+              })}
             </ListCard>
           </Container.Flex>
         </Container.Flex>

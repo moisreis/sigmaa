@@ -1,10 +1,25 @@
 import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Comunicados',
+}
 import { getPayload } from 'payload'
 import Heading from '@@/components/modules/heading'
+import ListCard from '@@/components/modules/list-card'
 import Container from '@@/components/sections/container'
-import Box from '@@/components/sections/box'
 import { requireStudent } from '@@/domains/identity/application/auth-action'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
+
+function formatDate(value?: string | null) {
+  if (!value) return { day: '--', month: '---' }
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return { day: '--', month: '---' }
+  return {
+    day: date.toLocaleDateString('pt-BR', { day: '2-digit' }),
+    month: date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
+  }
+}
 
 export default async function StudentAnnouncementsPage() {
   const user = await requireStudent()
@@ -12,7 +27,12 @@ export default async function StudentAnnouncementsPage() {
   const classId = await resolveCurrentSchoolClassId({ payload, studentId: String(user.id) })
 
   if (!classId) {
-    return <Container.Flex variant="col" style={{ gap: 12, paddingLeft: 'var(--s-spacing-6)' }}><Heading as="h1" size="h3" font="display" weight="medium" label="Comunicados" /><p>Nenhuma turma atual encontrada.</p></Container.Flex>
+    return (
+      <Container.Flex variant="col" style={{ gap: 12, paddingLeft: 'var(--s-spacing-6)' }}>
+        <Heading as="h1" size="h3" font="display" weight="medium" label="Comunicados" />
+        <p>Nenhuma turma atual encontrada.</p>
+      </Container.Flex>
+    )
   }
 
   const res = await payload.find({
@@ -27,20 +47,22 @@ export default async function StudentAnnouncementsPage() {
   return (
     <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-4)', paddingLeft: 'var(--s-spacing-6)' }}>
       <Heading as="h1" size="h3" font="display" weight="medium" label="Comunicados da turma" />
-      {res.docs.length === 0 ? <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhum comunicado.</p> : (
-        <div style={{ display: 'grid', gap: 12 }}>
-          {res.docs.map((a: any) => (
-            <Box key={String(a.id)} padding={16}>
-              <strong>{a.title}</strong>
-              <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>
-                {a.publishedAt ? new Date(a.publishedAt).toLocaleString('pt-BR') : ''}
-                {a.author?.name ? ` · ${a.author.name}` : ''}
-              </div>
-              <p style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{a.message}</p>
-            </Box>
-          ))}
-        </div>
-      )}
+      <ListCard title="Avisos" emptyLabel="Nenhum comunicado.">
+        {res.docs.map((a) => {
+          const doc = a as { id: string | number; title?: string; message?: string; publishedAt?: string | null; author?: { name?: string | null } | string | null }
+          const date = formatDate(doc.publishedAt)
+          const authorName = doc.author && typeof doc.author === 'object' ? doc.author.name : undefined
+          return (
+            <ListCard.Item
+              key={String(doc.id)}
+              leading={<ListCard.Date day={date.day} month={date.month} />}
+              title={doc.title || 'Comunicado'}
+              description={doc.message || ''}
+              trailing={authorName ? <ListCard.Badge>{authorName}</ListCard.Badge> : undefined}
+            />
+          )
+        })}
+      </ListCard>
     </Container.Flex>
   )
 }

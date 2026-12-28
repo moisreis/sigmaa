@@ -66,17 +66,28 @@ export default function StudentProfileForm({ studentId, initial }: Props) {
         }}
       >
         {state.errors?.form && (
-          <p
-            role="alert"
-            style={{ color: 'var(--s-color-danger-700)', fontSize: 'var(--s-font-size-2)' }}
-          >
-            {state.errors.form}
-          </p>
+          <div role="alert" style={{ display: 'flex' }}>
+            <Button
+              type="button"
+              size="compact"
+              variant="danger"
+              label={state.errors.form}
+              disabled
+              style={{ opacity: 1, cursor: 'default' }}
+            />
+          </div>
         )}
         {state.ok && state.message && (
-          <p style={{ color: 'var(--s-color-success-700)', fontSize: 'var(--s-font-size-2)' }}>
-            {state.message}
-          </p>
+          <div role="status" aria-live="polite" style={{ display: 'flex' }}>
+            <Button
+              type="button"
+              size="compact"
+              variant="primary"
+              label={state.message}
+              disabled
+              style={{ opacity: 1, cursor: 'default' }}
+            />
+          </div>
         )}
 
         <Box surface="transparent" border={1} padding={6} title="Dados do Aluno">

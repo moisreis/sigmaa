@@ -1,4 +1,9 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Disciplinas',
+}
 import { ArrowUpRight } from '@hugeicons/core-free-icons'
 import Heading from '@@/components/modules/heading'
 import StatCard from '@@/components/modules/stat-card'
@@ -54,7 +59,7 @@ export default async function StudentSubjectsPage() {
           <Heading as="h2" size="h4" font="display" weight="medium" label="Evolução por período" />
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             {periodEvolution.map((p) => (
-              <div key={p.periodId} style={{ padding: 12, border: '1px solid var(--s-color-border, #e5e7eb)', borderRadius: 8, minWidth: 140 }}>
+              <div key={p.periodId} style={{ padding: 12, border: '1px solid var(--s-color-base-border)', borderRadius: 8, minWidth: 140 }}>
                 <div style={{ fontSize: 12, color: 'var(--s-color-text-muted)' }}>{p.periodName}</div>
                 <div style={{ fontWeight: 600 }}>{p.average === null ? '—' : p.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
               </div>
@@ -63,18 +68,19 @@ export default async function StudentSubjectsPage() {
         </Container.Flex>
       )}
 
-      <Container.Flex
-        variant="row"
+      <div
         style={{
-          gap: 'var(--s-spacing-4)',
-          padding: '0',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 'var(--s-spacing-6)',
           paddingLeft: 'var(--s-spacing-4)',
+          paddingRight: 'var(--s-spacing-4)',
           width: '100%',
-          flexWrap: 'wrap',
+          alignItems: 'stretch',
         }}
       >
         {subjects.length === 0 ? (
-          <p style={{ paddingLeft: 'var(--s-spacing-2)', color: 'var(--s-color-text-muted)' }}>
+          <p style={{ paddingLeft: 'var(--s-spacing-2)', color: 'var(--s-color-text-muted)', gridColumn: '1 / -1' }}>
             Nenhuma disciplina encontrada.
           </p>
         ) : (
@@ -93,20 +99,22 @@ export default async function StudentSubjectsPage() {
               <Link
                 key={subject.assignmentId}
                 href={`/main/student/subjects/${subject.subjectId}`}
-                style={{ textDecoration: 'none', color: 'inherit', width: 'min(100%, 360px)' }}
+                style={{ textDecoration: 'none', color: 'inherit', display: 'block', minWidth: 0, width: '100%', height: '100%' }}
               >
-                <StatCard
-                  label={`${subject.teacherName} · Média ${formatAvg(subject.average)} · Freq. ${formatPct(subject.attendancePercentage)}`}
-                  value={subject.subjectName}
-                  tone="accent"
-                  icon={<Button.Icon icon={ArrowUpRight} />}
-                  chart={chartData.length > 0 ? <ChartBar data={chartData} showTooltip /> : undefined}
-                />
+                <div style={{ minWidth: 0, width: '100%', height: '100%' }}>
+                  <StatCard
+                    label={subject.teacherName}
+                    value={subject.subjectName}
+                    tone="accent"
+                    icon={<Button.Icon icon={ArrowUpRight} />}
+                    chart={chartData.length > 0 ? <ChartBar data={chartData} showTooltip /> : undefined}
+                  />
+                </div>
               </Link>
             )
           })
         )}
-      </Container.Flex>
+      </div>
     </>
   )
 }
