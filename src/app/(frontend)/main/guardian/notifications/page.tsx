@@ -1,9 +1,14 @@
 import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Notificações',
+}
 import { getPayload } from 'payload'
 import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
-import Box from '@@/components/sections/box'
+import ListCard from '@@/components/modules/list-card'
 import { requirePortalUser } from '@@/domains/identity/application/auth-action'
 
 export default async function GuardianNotificationsPage() {
@@ -22,17 +27,22 @@ export default async function GuardianNotificationsPage() {
   return (
     <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-4)', paddingLeft: 'var(--s-spacing-6)' }}>
       <Heading as="h1" size="h3" font="display" weight="medium" label="Notificações" />
-      {res.docs.length === 0 ? <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhuma notificação.</p> : (
-        <div style={{ display: 'grid', gap: 12 }}>
-          {res.docs.map((n: any) => (
-            <Box key={String(n.id)} padding={16}>
-              <strong>{n.title}</strong>
-              <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>{n.createdAt ? new Date(n.createdAt).toLocaleString('pt-BR') : ''}</div>
-              <p style={{ marginTop: 8, marginBottom: 0, whiteSpace: 'pre-wrap' }}>{n.message}</p>
-            </Box>
-          ))}
-        </div>
-      )}
+      <ListCard title="Notificações" emptyLabel="Nenhuma notificação.">
+        {res.docs.map((n: any) => {
+          const date = n.createdAt ? new Date(n.createdAt) : null
+          const day = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR', { day: '2-digit' }) : '--'
+          const month = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : '---'
+          return (
+            <ListCard.Item
+              key={String(n.id)}
+              leading={<ListCard.Date day={day} month={month} />}
+              title={n.title}
+              description={n.message}
+              trailing={n.read ? undefined : <ListCard.Badge highlight>Novo</ListCard.Badge>}
+            />
+          )
+        })}
+      </ListCard>
     </Container.Flex>
   )
 }

@@ -1,11 +1,16 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Início',
+}
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { requirePortalUser } from '@@/domains/identity/application/auth-action'
 import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
-import Box from '@@/components/sections/box'
+import ListCard from '@@/components/modules/list-card'
 import type { SchoolClass, User } from '@@/payload-types'
 import { resolveCurrentSchoolClassId } from '@@/domains/governance/infrastructure/enrollment-repository'
 
@@ -48,28 +53,25 @@ export default async function GuardianPage() {
         font="display"
         weight="medium"
         label={`Olá, ${user.name?.split(' ')[0] || 'Responsável'}.`}
+        style={{ paddingLeft: 'var(--s-spacing-2)' }}
       />
-      <p style={{ color: 'var(--s-color-text-muted)' }}>
+      <p style={{ color: 'var(--s-color-text-muted)', paddingLeft: 'var(--s-spacing-2)' }}>
         Selecione um aluno vinculado para consultar notas e frequência.
       </p>
 
-      {students.length === 0 ? (
-        <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhum aluno vinculado a esta conta.</p>
-      ) : (
-        <div style={{ display: 'grid', gap: 12, maxWidth: 900 }}>
+      <div style={{ paddingLeft: 'var(--s-spacing-2)', maxWidth: 900, width: '100%' }}>
+        <ListCard title="Alunos vinculados" emptyLabel="Nenhum aluno vinculado a esta conta.">
           {studentClasses.map(({ student: s, className }) => (
-            <Link key={String(s.id)} href={`/main/guardian/students/${s.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <Box padding={16}>
-                <strong>{s.name}</strong>
-                <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>
-                  {s.registrationNumber ? `Matrícula: ${s.registrationNumber}` : 'Sem matrícula'}{' '}
-                  {className ? `· Turma: ${className}` : ''}
-                </div>
-              </Box>
-            </Link>
+            <ListCard.Item
+              key={String(s.id)}
+              title={s.name || 'Aluno'}
+              description={`${s.registrationNumber ? `Matrícula: ${s.registrationNumber}` : 'Sem matrícula'}${className ? ` · Turma: ${className}` : ''}`}
+              href={`/main/guardian/students/${s.id}`}
+              trailing={<ListCard.Badge highlight>Ver</ListCard.Badge>}
+            />
           ))}
-        </div>
-      )}
+        </ListCard>
+      </div>
     </Container.Flex>
   )
 }

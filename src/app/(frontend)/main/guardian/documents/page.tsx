@@ -1,10 +1,17 @@
 import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Documentos',
+}
 import { getPayload } from 'payload'
 import { redirect } from 'next/navigation'
 import { requirePortalUser } from '@@/domains/identity/application/auth-action'
 import Container from '@@/components/sections/container'
-import Box from '@@/components/sections/box'
 import Heading from '@@/components/modules/heading'
+import StatCard from '@@/components/modules/stat-card'
+import Button from '@@/components/modules/button'
+import { File02Icon } from '@hugeicons/core-free-icons'
 
 export default async function GuardianDocumentsPage() {
   const user = await requirePortalUser()
@@ -21,22 +28,38 @@ export default async function GuardianDocumentsPage() {
   return (
     <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-4)', paddingLeft: 'var(--s-spacing-6)' }}>
       <Heading as="h1" size="h3" font="display" weight="medium" label="Documentos dos alunos" />
-      {students.docs.length === 0 ? <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhum aluno vinculado.</p> : (
-        <div style={{ display: 'grid', gap: 12 }}>
+      {students.docs.length === 0 ? (
+        <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhum aluno vinculado.</p>
+      ) : (
+        <Container.Flex variant="col" style={{ gap: 'var(--s-spacing-6)', width: '100%' }}>
           {students.docs.map((s: any) => {
             const id = String(s.id)
+            const items = [
+              { title: 'Boletim', href: `/api/documents/report-card/${id}`, desc: 'Notas e frequência.' },
+              { title: 'Declaração de matrícula', href: `/api/documents/enrollment-declaration/${id}`, desc: 'Vínculo e matrícula atuais.' },
+              { title: 'Histórico escolar', href: `/api/documents/transcript/${id}`, desc: 'Histórico consolidado.' },
+            ]
             return (
-              <Box key={id} padding={16}>
-                <strong>{s.name || 'Aluno'}</strong>
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>
-                  <a href={`/api/documents/report-card/${id}`} target="_blank" rel="noreferrer">Boletim</a>
-                  <a href={`/api/documents/enrollment-declaration/${id}`} target="_blank" rel="noreferrer">Declaração de matrícula</a>
-                  <a href={`/api/documents/transcript/${id}`} target="_blank" rel="noreferrer">Histórico escolar</a>
-                </div>
-              </Box>
+              <Container.Flex key={id} variant="col" style={{ gap: 'var(--s-spacing-3)', width: '100%' }}>
+                <Heading as="h2" size="h4" font="display" weight="medium" label={s.name || 'Aluno'} />
+                <Container.Flex variant="row" style={{ gap: 'var(--s-spacing-4)', flexWrap: 'wrap', width: '100%' }}>
+                  {items.map((it) => (
+                    <div key={it.href} style={{ width: 'min(100%, 320px)' }}>
+                      <StatCard
+                        label="Documento"
+                        value={it.title}
+                        hint={it.desc}
+                        tone="accent"
+                        icon={<Button.Icon icon={File02Icon} />}
+                        action={{ label: 'Abrir PDF', href: it.href, external: true }}
+                      />
+                    </div>
+                  ))}
+                </Container.Flex>
+              </Container.Flex>
             )
           })}
-        </div>
+        </Container.Flex>
       )}
     </Container.Flex>
   )

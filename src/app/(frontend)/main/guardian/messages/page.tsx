@@ -1,9 +1,15 @@
 import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Mensagens',
+}
 import { getPayload } from 'payload'
 import { redirect } from 'next/navigation'
 import Heading from '@@/components/modules/heading'
 import Container from '@@/components/sections/container'
 import Box from '@@/components/sections/box'
+import ListCard from '@@/components/modules/list-card'
 import { requirePortalUser } from '@@/domains/identity/application/auth-action'
 import { relId } from '@@/domains/shared/kernel/relation-id-kernel'
 import MessageForm from './message-form'
@@ -52,17 +58,21 @@ export default async function GuardianMessagesPage() {
         </div>
       </Box>
 
-      <div style={{ display: 'grid', gap: 12 }}>
-        {messages.docs.length === 0 ? <p style={{ color: 'var(--s-color-text-muted)' }}>Nenhuma mensagem.</p> : messages.docs.map((m: any) => (
-          <Box key={String(m.id)} padding={16}>
-            <strong>{m.subject}</strong>
-            <div style={{ color: 'var(--s-color-text-muted)', fontSize: 13 }}>
-              De: {m.from?.name || '—'} · Para: {m.to?.name || '—'} · {m.createdAt ? new Date(m.createdAt).toLocaleString('pt-BR') : ''}
-            </div>
-            <p style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>{m.body}</p>
-          </Box>
-        ))}
-      </div>
+      <ListCard title="Mensagens recentes" emptyLabel="Nenhuma mensagem.">
+        {messages.docs.map((m: any) => {
+          const date = m.createdAt ? new Date(m.createdAt) : null
+          const day = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR', { day: '2-digit' }) : '--'
+          const month = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : '---'
+          return (
+            <ListCard.Item
+              key={String(m.id)}
+              leading={<ListCard.Date day={day} month={month} />}
+              title={m.subject}
+              description={`De: ${m.from?.name || '—'} · Para: ${m.to?.name || '—'} — ${m.body || ''}`}
+            />
+          )
+        })}
+      </ListCard>
     </Container.Flex>
   )
 }
